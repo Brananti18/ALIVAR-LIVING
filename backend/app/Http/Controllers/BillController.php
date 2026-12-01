@@ -8,6 +8,16 @@ use Illuminate\Http\Request;
 
 class BillController extends Controller
 {
+    // Mengambil penyewa aktif yang kamarnya berada di properti milik pemilik login.
+   private function ownerTenants()
+{
+    return Tenant::with('user')
+        ->where('status', 'aktif')
+        ->whereHas('room.property', function ($query) {
+            $query->where('user_id', auth()->id());
+        });
+}
+
     // Menampilkan daftar tagihan.
     public function index()
     {
@@ -16,9 +26,7 @@ class BillController extends Controller
             ->latest()
             ->get();
 
-        $tenants = Tenant::where('user_id', auth()->id())
-            ->where('status', 'aktif')
-            ->get();
+        $tenants = $this->ownerTenants()->get();
 
         return view('dashboard.tagihan', compact('bills', 'tenants'));
     }
@@ -35,7 +43,7 @@ class BillController extends Controller
             'notes' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $tenant = Tenant::where('user_id', auth()->id())
+        $tenant = $this->ownerTenants()
             ->findOrFail($validated['tenant_id']);
 
         $validated['user_id'] = auth()->id();
@@ -61,7 +69,7 @@ class BillController extends Controller
             'notes' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        Tenant::where('user_id', auth()->id())
+        $this->ownerTenants()
             ->findOrFail($validated['tenant_id']);
 
         $bill->update($validated);

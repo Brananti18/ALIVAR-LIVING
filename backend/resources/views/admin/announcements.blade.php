@@ -345,6 +345,20 @@
     <span>Reimbursement</span>
 </a>
 
+<a href="{{ route('admin.properties.index') }}"
+   class="menu-item {{ request()->routeIs('admin.properties.*') ? 'active' : '' }}">
+    <span class="menu-icon">
+        <svg viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21V7l9-4 9 4v14"/>
+            <path d="M7 21v-4h4v4"/>
+            <path d="M7 9h2m6 0h2m-10 4h2m6 0h2"/>
+        </svg>
+    </span>
+    <span>Manajemen Properti</span>
+</a>
+
     </aside>
 
     <!-- MAIN -->

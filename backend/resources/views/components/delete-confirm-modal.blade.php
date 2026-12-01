@@ -124,17 +124,30 @@ const alivareDesc = document.getElementById('alivareModalDesc');
 const alivareSubmitBtn = document.getElementById('alivareModalSubmitBtn');
 const alivareIconTrash = document.getElementById('alivareModalIconTrash');
 const alivareIconLogout = document.getElementById('alivareModalIconLogout');
+const alivareModalMethod = document.getElementById('alivareModalMethod');
 
 function openDeleteModal(actionUrl, itemName = '', itemType = '') {
     if (!alivareModal || !alivareForm) return;
+
     alivareForm.action = actionUrl;
-    document.getElementById('alivareModalMethod').value = 'DELETE';
+    alivareModalMethod.value = 'DELETE';
 
     if (alivareIconTrash) alivareIconTrash.style.display = 'block';
     if (alivareIconLogout) alivareIconLogout.style.display = 'none';
 
-    alivareTitle.textContent = 'Hapus Data?';
-    alivareDesc.textContent = 'Apakah Anda yakin ingin menghapus data ini? Data yang sudah dihapus tidak dapat dikembalikan.';
+    const type = String(itemType || 'Data').trim();
+    const name = String(itemName || '').trim();
+
+    alivareTitle.textContent = `Hapus ${type}?`;
+
+    if (name) {
+        alivareDesc.textContent =
+            `Apakah Anda yakin ingin menghapus ${type} "${name}"? Data yang sudah dihapus tidak dapat dikembalikan.`;
+    } else {
+        alivareDesc.textContent =
+            `Apakah Anda yakin ingin menghapus ${type.toLowerCase()} ini? Data yang sudah dihapus tidak dapat dikembalikan.`;
+    }
+
     alivareSubmitBtn.textContent = 'Ya, Hapus';
 
     alivareModal.classList.add('active');
@@ -143,14 +156,16 @@ function openDeleteModal(actionUrl, itemName = '', itemType = '') {
 
 function openLogoutModal(logoutUrl = "{{ route('logout') }}") {
     if (!alivareModal || !alivareForm) return;
+
     alivareForm.action = logoutUrl;
-    document.getElementById('alivareModalMethod').value = 'POST';
+    alivareModalMethod.value = 'POST';
 
     if (alivareIconTrash) alivareIconTrash.style.display = 'none';
     if (alivareIconLogout) alivareIconLogout.style.display = 'block';
 
     alivareTitle.textContent = 'Keluar dari Akun?';
-    alivareDesc.textContent = 'Apakah Anda yakin ingin keluar dari akun ALIVARE?';
+    alivareDesc.textContent =
+        'Apakah Anda yakin ingin keluar dari akun ALIVARE?';
     alivareSubmitBtn.textContent = 'Ya, Keluar';
 
     alivareModal.classList.add('active');
@@ -159,6 +174,7 @@ function openLogoutModal(logoutUrl = "{{ route('logout') }}") {
 
 function closeConfirmModal() {
     if (!alivareModal) return;
+
     alivareModal.classList.remove('active');
     alivareModal.setAttribute('aria-hidden', 'true');
 }
@@ -169,13 +185,20 @@ function closeDeleteModal() {
 
 if (alivareModal) {
     alivareModal.addEventListener('click', function (e) {
-        if (e.target === alivareModal) closeConfirmModal();
+        if (e.target === alivareModal) {
+            closeConfirmModal();
+        }
     });
 }
 
 document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && alivareModal && alivareModal.classList.contains('active')) {
+    if (
+        e.key === 'Escape' &&
+        alivareModal &&
+        alivareModal.classList.contains('active')
+    ) {
         closeConfirmModal();
     }
 });
+
 </script>

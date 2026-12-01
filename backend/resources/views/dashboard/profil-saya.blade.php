@@ -1109,11 +1109,18 @@
             <!-- Header Judul -->
             <div class="page-header">
                 <div>
-                    <nav class="breadcrumb" aria-label="Breadcrumb">
-                        <a href="{{ route('dashboard.pemilik') }}">Dashboard</a>
-                        <span class="breadcrumb-separator">/</span>
-                        <span class="breadcrumb-current">Profil Saya</span>
-                    </nav>
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    @if(auth()->user()->role === 'user')
+        <a href="{{ route('penghuni.kamar') }}">Dashboard</a>
+    @elseif(auth()->user()->role === 'admin')
+        <a href="{{ route('dashboard.admin') }}">Dashboard</a>
+    @else
+        <a href="{{ route('dashboard.pemilik') }}">Dashboard</a>
+    @endif
+
+    <span class="breadcrumb-separator">/</span>
+    <span class="breadcrumb-current">Profil Saya</span>
+</nav>
                     <h1 class="page-title">Profil Saya</h1>
                     <p class="page-subtitle">Kelola informasi pribadi, identitas akun, dan pengaturan keamanan Anda.</p>
                 </div>

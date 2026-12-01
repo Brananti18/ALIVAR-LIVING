@@ -9,6 +9,16 @@
     $hasRoom  = $room !== null;
     $property = $room?->property;
 
+    $linkedUser = $tenant?->user;
+
+$tenantDisplayName = (
+    $linkedUser &&
+    $tenant->email &&
+    strtolower(trim($linkedUser->email)) === strtolower(trim($tenant->email))
+)
+    ? $linkedUser->name
+    : ($tenant?->name ?? '-');
+
     $sisa = '-';
     if ($hasRoom && $tenant->move_out_date) {
         $sisa = $tenant->move_out_date->isFuture()
@@ -98,7 +108,10 @@
         <div class="panel">
             <div class="panel-head"><h2>Detail Kontrak</h2><span class="status {{ strtolower($tenant->status) }}">{{ ucfirst($tenant->status) }}</span></div>
             <dl class="detail-list">
-                <div class="detail-row"><dt>Nama penyewa</dt><dd>{{ $tenant->name }}</dd></div>
+               <div class="detail-row">
+    <dt>Nama penyewa</dt>
+    <dd>{{ $tenantDisplayName }}</dd>
+</div>
                 <div class="detail-row"><dt>Tanggal masuk</dt><dd>{{ $tenant->move_in_date?->format('d M Y') ?? '-' }}</dd></div>
                 <div class="detail-row"><dt>Tanggal keluar / kontrak berakhir</dt><dd>{{ $tenant->move_out_date?->format('d M Y') ?? '-' }}</dd></div>
                 <div class="detail-row"><dt>Telepon</dt><dd>{{ $tenant->phone ?: '-' }}</dd></div>

@@ -248,13 +248,23 @@
                         </tr>
                     </thead>
                     <tbody>
-                    @forelse ($rooms as $room)
-                        @php
-                            $assignedTenant = $room->tenant;
-                        @endphp
+    @forelse ($rooms as $room)
+        @php
+            $assignedTenant = $room->tenant;
+
+            $linkedUser = $assignedTenant?->user;
+
+            $tenantDisplayName = (
+                $linkedUser &&
+                $assignedTenant->email &&
+                strtolower(trim($linkedUser->email)) === strtolower(trim($assignedTenant->email))
+            )
+                ? $linkedUser->name
+                : ($assignedTenant?->name ?? null);
+        @endphp
                         <tr data-number="{{ strtolower($room->room_number) }}"
                             data-property="{{ $room->property->name }}"
-                            data-tenant="{{ strtolower($assignedTenant?->name ?? '') }}"
+                            data-tenant="{{ strtolower($tenantDisplayName ?? '') }}"
                             data-status="{{ $room->status }}">
                            <td><strong>{{ $room->room_number }}</strong></td>
 <td>
@@ -271,10 +281,10 @@
 <td>{{ $room->property->name }}</td>
                             <td>
                                 @if ($assignedTenant)
-                                    <span class="tenant-badge">{{ $assignedTenant->name }}</span>
-                                @else
-                                    <span class="tenant-empty">Belum ditetapkan</span>
-                                @endif
+    <span class="tenant-badge">{{ $tenantDisplayName }}</span>
+@else
+    <span class="tenant-empty">Belum ditetapkan</span>
+@endif
                             </td>
                             <td>Rp {{ number_format($room->price, 0, ',', '.') }}</td>
                             <td>
@@ -291,7 +301,7 @@
                                             '{{ $room->price }}',
                                             '{{ $room->status }}',
                                             '{{ $assignedTenant?->id ?? '' }}',
-                                            @js($assignedTenant?->name ?? '')
+                                            @js($tenantDisplayName ?? '')
                                         )">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> Edit
                                     </button>

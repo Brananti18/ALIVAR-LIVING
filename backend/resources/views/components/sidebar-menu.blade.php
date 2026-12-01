@@ -99,6 +99,22 @@
         <span>Penyewa</span>
     </a>
 
+
+    {{-- PENGADUAN --}}
+    <a href="{{ route('owner.complaints.index') }}"
+       class="nav-link {{ request()->routeIs('owner.complaints.*') ? 'active' : '' }}">
+        <span class="nav-icon">
+            <svg viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-4-.99L3 21l1.99-5.5A8.4 8.4 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8v.5Z"/>
+                <path d="M8 12h8M8 9h5"/>
+            </svg>
+        </span>
+        <span>Pengaduan</span>
+    </a>
+
+
     {{-- TAGIHAN --}}
     <a href="{{ route('dashboard.tagihan') }}"
        class="nav-link {{ request()->routeIs('dashboard.tagihan') ? 'active' : '' }}">

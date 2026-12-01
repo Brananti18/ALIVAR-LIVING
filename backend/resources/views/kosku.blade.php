@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -30,31 +29,53 @@
             box-sizing: border-box;
         }
 
+        html,
         body {
-    margin: 0;
-    font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-    background-color: #eef5fc;
-    background-image:
-        linear-gradient(rgba(238, 245, 252, 0.20), rgba(238, 245, 252, 0.20)),
-        url('/images/login-background.png');
-   
+            width: 100%;
+            height: 100%;
+            min-height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden !important;
+            overscroll-behavior: none;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
 
-background-size: cover;
-background-position: center center;
-background-repeat: no-repeat;
-background-attachment: fixed;
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+        }
 
-
-    color: var(--text-main);
-    -webkit-font-smoothing: antialiased;
-}
+        body {
+            font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: #eef5fc;
+            background-image:
+                linear-gradient(rgba(238, 245, 252, 0.20), rgba(238, 245, 252, 0.20)),
+                url('/images/login-background.png');
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+        }
 
         .login-page {
-            min-height: 100vh;
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            min-height: 0;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 24px 16px;
+            padding: 16px;
+            overflow: hidden;
+            box-sizing: border-box;
         }
 
         .login-card {
@@ -304,6 +325,70 @@ background-attachment: fixed;
                 padding: 16px;
             }
         }
+
+        /* Layar pendek: rapatkan kartu agar tetap muat tanpa scrollbar */
+        @media (max-height: 760px) {
+            .login-card {
+                padding: 30px 32px;
+            }
+
+            .brand {
+                margin-bottom: 14px;
+            }
+
+            .brand-icon {
+                height: 62px;
+                margin-bottom: 10px;
+            }
+
+            .heading {
+                margin-bottom: 22px;
+            }
+
+            .form-group {
+                margin-bottom: 14px;
+            }
+
+            .register-link {
+                margin-top: 20px;
+            }
+
+            .footer {
+                margin-top: 16px;
+            }
+        }
+
+        @media (max-height: 600px) {
+            .login-card {
+                padding: 18px 28px;
+            }
+
+            .brand-icon {
+                height: 44px;
+                margin-bottom: 6px;
+            }
+
+            .brand,
+            .heading {
+                margin-bottom: 12px;
+            }
+
+            .form-group {
+                margin-bottom: 10px;
+            }
+
+            .form-actions {
+                margin-bottom: 14px;
+            }
+
+            .register-link {
+                margin-top: 12px;
+            }
+
+            .footer {
+                margin-top: 10px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -445,5 +530,3 @@ background-attachment: fixed;
     </script>
 </body>
 </html>
-
-```

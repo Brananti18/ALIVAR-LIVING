@@ -3,23 +3,80 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Login Penyewa - ALIVAR LIVING</title>
+
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* Reset ukuran halaman */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden !important;
+            overscroll-behavior: none;
+        }
+
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden !important;
+            position: fixed;
+            inset: 0;
+            overscroll-behavior: none;
+        }
+
+        /* Kunci area halaman login sesuai layar */
+        .login-page {
+            position: fixed !important;
+            inset: 0;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            min-height: 0 !important;
+            margin: 0;
+            padding: 0;
+            overflow: hidden !important;
+            box-sizing: border-box;
+        }
+
+        /* Gambar background tidak boleh menambah tinggi halaman */
+        .login-image {
+            max-width: 100%;
+        }
+    </style>
 </head>
+
 <body>
+
     <main class="login-page">
+
+        <!-- Background Login -->
         <img
             src="03-login-penyewa.png"
             alt="Login Penyewa ALIVAR LIVING"
             class="login-image"
         >
 
+        <!-- Form Login -->
         <form id="loginForm" class="login-form">
+
             <input
                 type="email"
                 id="email"
                 aria-label="Email"
                 autocomplete="email"
+                placeholder="nama@email.com"
                 required
             >
 
@@ -28,13 +85,23 @@
                 id="password"
                 aria-label="Password"
                 autocomplete="current-password"
+                placeholder="Masukkan password"
                 required
             >
 
-            <button type="submit" aria-label="Masuk"></button>
+            <button
+                type="submit"
+                aria-label="Masuk"
+            >
+                Masuk
+            </button>
+
         </form>
+
     </main>
 
+    <!-- Script Login -->
     <script src="script.js"></script>
+
 </body>
 </html>

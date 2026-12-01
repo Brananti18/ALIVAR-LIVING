@@ -13,30 +13,30 @@ class RoomController extends Controller
     /**
      * Menampilkan daftar kamar milik pemilik yang login.
      */
-    public function index()
-    {
-        $properties = Property::where('user_id', auth()->id())
-            ->with('rooms')
-            ->latest()
-            ->get();
+   public function index()
+{
+    $properties = Property::where('user_id', auth()->id())
+        ->with('rooms')
+        ->latest()
+        ->get();
 
-        $rooms = Room::whereHas('property', function ($query) {
-            $query->where('user_id', auth()->id());
-        })
-            ->with(['property', 'tenant'])
-            ->latest()
-            ->get();
+    $rooms = Room::whereHas('property', function ($query) {
+        $query->where('user_id', auth()->id());
+    })
+        ->with(['property', 'tenant.user'])
+        ->latest()
+        ->get();
 
-        $availableTenants = Tenant::with('user')
-            ->whereNull('room_id')
-            ->get();
+    $availableTenants = Tenant::with('user')
+        ->whereNull('room_id')
+        ->get();
 
-        return view('dashboard.kamar', compact(
-            'properties',
-            'rooms',
-            'availableTenants'
-        ));
-    }
+    return view('dashboard.kamar', compact(
+        'properties',
+        'rooms',
+        'availableTenants'
+    ));
+}
 
     /**
      * Menyimpan kamar baru.

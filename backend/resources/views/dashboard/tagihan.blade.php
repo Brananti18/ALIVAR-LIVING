@@ -328,11 +328,11 @@
                 <label for="tenant_id">Penyewa *</label>
                 <select id="tenant_id" name="tenant_id" required>
                     <option value="">Pilih penyewa</option>
-                    @foreach ($tenants as $tenant)
-                        <option value="{{ $tenant->id }}">
-                            {{ $tenant->name }}
-                        </option>
-                    @endforeach
+                   @foreach ($tenants as $tenant)
+    <option value="{{ $tenant->id }}">
+        {{ $tenant->user?->name ?? $tenant->name }}
+    </option>
+@endforeach
                 </select>
                 @if ($tenants->isEmpty())
                     <small class="subtitle" style="font-size:12px; margin-top:4px;">Belum ada penyewa aktif. Tambahkan penyewa terlebih dahulu.</small>

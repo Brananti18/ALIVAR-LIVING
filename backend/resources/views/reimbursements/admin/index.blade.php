@@ -1624,6 +1624,23 @@
             </span>
             <span>Reimbursement</span>
         </a>
+
+
+        <a href="{{ route('admin.properties.index') }}"
+           class="menu-item {{ request()->routeIs('admin.properties.*') ? 'active' : '' }}">
+            <span class="menu-icon">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 21V7l9-4 9 4v14"/>
+                    <path d="M7 21v-4h4v4"/>
+                    <path d="M7 9h2m6 0h2m-10 4h2m6 0h2"/>
+                </svg>
+            </span>
+            <span>Manajemen Properti</span>
+        </a>
+
+
     </aside>
 
     <!-- MAIN -->
@@ -2140,7 +2157,25 @@
                                             </button>
                                         @endif
 
-                                        @if($item->approval_status !== 'Menunggu' && $item->payment_status !== 'Sudah Dibayar')
+                                        @if(
+                                            in_array($item->approval_status, ['Menunggu', 'Ditolak'], true)
+                                            && $item->payment_status !== 'Sudah Dibayar'
+                                            && $item->completion_status !== 'Selesai'
+                                        )
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm outline-danger"
+                                                onclick="openDeleteModal('{{ route('admin.reimbursements.destroy', $item) }}', '{{ e($adminName) }}', '{{ e($item->category) }}', '{{ $formattedAmount }}')"
+                                            >
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <polyline points="3 6 5 6 21 6"/>
+                                                    <path d="M19 6l-1 14H6L5 6"/>
+                                                    <path d="M10 11v6M14 11v6"/>
+                                                    <path d="M9 6V4h6v2"/>
+                                                </svg>
+                                                <span>Hapus</span>
+                                            </button>
+                                        @elseif($item->approval_status !== 'Menunggu' && $item->payment_status !== 'Sudah Dibayar')
                                             <span style="color: var(--text-muted); font-weight: 500;">-</span>
                                         @endif
                                     </div>
@@ -2349,6 +2384,44 @@
             <div class="modal-foot">
                 <button type="button" class="btn secondary" onclick="closeModal('completeReimbursementModal')">Batal</button>
                 <button type="submit" class="btn primary">Simpan Status</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- =========================================================
+     MODAL 6: KONFIRMASI PENGHAPUSAN REIMBURSEMENT
+     ========================================================= -->
+<div class="modal-overlay" id="deleteReimbursementModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+        <div class="modal-head">
+            <h3 id="deleteModalTitle">Hapus Reimbursement</h3>
+            <button type="button" class="modal-close-btn" onclick="closeModal('deleteReimbursementModal')" aria-label="Tutup">&times;</button>
+        </div>
+        <form method="POST" action="" id="deleteModalForm">
+            @csrf
+            @method('DELETE')
+            <div class="modal-body">
+                <p style="margin: 0 0 14px; font-size: 13.5px; color: var(--text-secondary); line-height: 1.5;">
+                    Pengajuan akan disembunyikan dari daftar aktif, bukan dihapus permanen. Alasan dan identitas Admin akan disimpan untuk audit.
+                </p>
+                <div class="modal-summary-box">
+                    <div class="summary-row"><span>Pengaju</span><strong id="deleteRequester">-</strong></div>
+                    <div class="summary-row"><span>Kategori</span><strong id="deleteCategory">-</strong></div>
+                    <div class="summary-row"><span>Nominal</span><strong id="deleteAmount">-</strong></div>
+                </div>
+                <div class="field">
+                    <label for="deleteReason">Alasan Penghapusan <span class="req-star">*</span></label>
+                    <textarea name="deleted_reason" id="deleteReason" required maxlength="1000" placeholder="Tuliskan alasan penghapusan reimbursement..."></textarea>
+                    <div class="field-helper"><span>Alasan wajib diisi untuk keperluan audit.</span></div>
+                    @error('deleted_reason')
+                        <span class="field-error">{{ $message }}</span>
+                    @enderror
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn secondary" onclick="closeModal('deleteReimbursementModal')">Batal</button>
+                <button type="submit" class="btn danger">Ya, Hapus Pengajuan</button>
             </div>
         </form>
     </div>
@@ -2655,6 +2728,20 @@
         }
 
         openModal('completeReimbursementModal');
+    }
+
+    function openDeleteModal(actionUrl, requester, category, amount) {
+        const form = document.getElementById('deleteModalForm');
+        const reason = document.getElementById('deleteReason');
+        if (!form || !reason) return;
+
+        form.action = actionUrl;
+        document.getElementById('deleteRequester').textContent = requester;
+        document.getElementById('deleteCategory').textContent = category;
+        document.getElementById('deleteAmount').textContent = amount;
+        reason.value = '';
+        openModal('deleteReimbursementModal');
+        setTimeout(() => reason.focus(), 120);
     }
 
     document.querySelectorAll('.modal-overlay').forEach(overlay => {

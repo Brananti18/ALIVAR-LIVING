@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Reimbursement;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ReimbursementController extends Controller
@@ -112,7 +111,37 @@ class ReimbursementController extends Controller
         ]);
 
         return back()->with('success', 'Status penyelesaian berhasil diperbarui.');
+    }
 
+    // Admin menghapus reimbursement menggunakan soft delete
+    public function destroy(Request $request, Reimbursement $reimbursement)
+    {
+        $validated = $request->validate([
+            'deleted_reason' => ['required', 'string', 'max:1000'],
+        ]);
+
+        // Hanya status Menunggu atau Ditolak yang boleh dihapus
+        if (! in_array($reimbursement->approval_status, ['Menunggu', 'Ditolak'], true)) {
+            return back()->with('error', 'Hanya reimbursement Menunggu atau Ditolak yang dapat dihapus.');
+        }
+
+        // Pengajuan yang sudah dibayar atau selesai tidak boleh dihapus
+        if (
+            $reimbursement->payment_status === 'Sudah Dibayar'
+            || $reimbursement->completion_status === 'Selesai'
+        ) {
+            return back()->with('error', 'Reimbursement yang sudah dibayar atau selesai tidak dapat dihapus.');
+        }
+
+        // Simpan alasan dan identitas Admin sebelum soft delete
+        $reimbursement->update([
+            'deleted_reason' => $validated['deleted_reason'],
+            'deleted_by' => $request->user()->id,
+        ]);
+
+        $reimbursement->delete();
+
+        return back()->with('success', 'Reimbursement berhasil dihapus.');
     }
 
     // Menampilkan daftar reimbursement untuk Pemilik
@@ -124,5 +153,4 @@ class ReimbursementController extends Controller
 
         return view('reimbursements.owner.index', compact('reimbursements'));
     }
-
 }

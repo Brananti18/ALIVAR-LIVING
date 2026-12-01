@@ -10,10 +10,11 @@ use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\TenantController;
 use App\Http\Controllers\TenantProfileController;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PenghuniController;
 use App\Http\Controllers\ReimbursementController;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ComplaintController;
 
 // ========================================
 // SPLASH SCREEN
@@ -79,6 +80,25 @@ Route::get('/dashboard/admin/monitoring', [AdminDashboardController::class, 'mon
     ->middleware(['auth', 'role:admin'])
     ->name('admin.monitoring');
 
+
+ // ========================================
+ // MANAJEMEN PROPERTI ADMIN
+ // ========================================
+
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/dashboard/admin/properti', [PropertyController::class, 'adminIndex'])
+        ->name('admin.properties.index');
+
+    Route::post('/dashboard/admin/properti', [PropertyController::class, 'adminStore'])
+        ->name('admin.properties.store');
+
+    Route::put('/dashboard/admin/properti/{property}', [PropertyController::class, 'adminUpdate'])
+        ->name('admin.properties.update');
+
+    Route::delete('/dashboard/admin/properti/{property}', [PropertyController::class, 'adminDestroy'])
+        ->name('admin.properties.destroy');
+});
+
 // ========================================
 // PENGUMUMAN ADMIN
 // ========================================
@@ -110,6 +130,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::put('/dashboard/admin/reimbursement/{reimbursement}/penyelesaian', [ReimbursementController::class, 'complete'])
         ->name('admin.reimbursements.complete');
+
+    // Soft delete reimbursement dengan alasan penghapusan
+    Route::delete('/dashboard/admin/reimbursement/{reimbursement}', [ReimbursementController::class, 'destroy'])
+        ->name('admin.reimbursements.destroy');
 });
 
 // ========================================
@@ -230,14 +254,66 @@ Route::get('/dashboard/pemilik/laporan-pendapatan', [IncomeReportController::cla
     ->middleware(['auth', 'role:pemilik'])
     ->name('dashboard.laporan-pendapatan');
 
-// ========================================
-// PENGHUNI
-// ========================================
-Route::prefix('dashboard/penghuni')->name('penghuni.')->middleware(['auth', 'role:user'])->group(function () {
-    Route::get('/kamar-kontrak', [PenghuniController::class, 'kamar'])->name('kamar');
-    Route::get('/pembayaran', [PenghuniController::class, 'pembayaran'])->name('pembayaran');
-    Route::post('/pembayaran/{bill}/bayar', [PenghuniController::class, 'bayar'])->name('bayar');
-    Route::get('/pengaduan', [PenghuniController::class, 'pengaduan'])->name('pengaduan');
-    Route::post('/pengaduan', [PenghuniController::class, 'storePengaduan'])->name('pengaduan.store');
-    Route::get('/pengumuman', [PenghuniController::class, 'pengumuman'])->name('pengumuman');
-});
+
+ // ========================================
+ // PENGHUNI
+ // ========================================
+
+Route::prefix('dashboard/penghuni')
+    ->name('penghuni.')
+    ->middleware(['auth', 'role:user'])
+    ->group(function () {
+        Route::get('/kamar-kontrak', [PenghuniController::class, 'kamar'])
+            ->name('kamar');
+
+        Route::get('/pembayaran', [PenghuniController::class, 'pembayaran'])
+            ->name('pembayaran');
+
+        Route::post('/pembayaran/{bill}/bayar', [PenghuniController::class, 'bayar'])
+            ->name('bayar');
+
+        Route::get('/pengaduan', [PenghuniController::class, 'pengaduan'])
+            ->name('pengaduan');
+
+        Route::post('/pengaduan', [PenghuniController::class, 'storePengaduan'])
+            ->name('pengaduan.store');
+
+        Route::get('/pengumuman', [PenghuniController::class, 'pengumuman'])
+            ->name('pengumuman');
+    });
+
+// ===============================
+// PENGADUAN - OWNER
+// ===============================
+Route::middleware(['auth', 'role:pemilik'])
+    ->prefix('dashboard/pemilik/pengaduan')
+    ->name('owner.complaints.')
+    ->group(function () {
+        Route::get('/', [ComplaintController::class, 'ownerIndex'])
+            ->name('index');
+
+        Route::patch('/{complaint}', [ComplaintController::class, 'ownerUpdate'])
+            ->name('update');
+    });
+
+// ===============================
+// PENGADUAN - ADMIN
+// ===============================
+Route::middleware(['auth', 'role:admin'])
+    ->prefix('dashboard/admin/pengaduan')
+    ->name('admin.complaints.')
+    ->group(function () {
+        Route::get('/', [ComplaintController::class, 'adminIndex'])
+            ->name('index');
+    });
+
+// ===============================
+// KONFIRMASI PENGADUAN - TENANT
+// ===============================
+Route::middleware(['auth', 'role:user'])
+    ->prefix('dashboard/penghuni/pengaduan')
+    ->name('penghuni.pengaduan.')
+    ->group(function () {
+        Route::patch('/{complaint}/konfirmasi', [ComplaintController::class, 'tenantConfirm'])
+            ->name('confirm');
+    });

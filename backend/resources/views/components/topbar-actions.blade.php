@@ -1,7 +1,6 @@
 
 <div class="top-actions">
-    <!-- Tombol Pengumuman -->
-<a href="{{ request()->routeIs('penghuni.*')
+   <a href="{{ auth()->user()->role === 'user'
         ? route('penghuni.pengumuman')
         : route('dashboard.pengumuman') }}"
    class="icon-button"
