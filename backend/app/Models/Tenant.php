@@ -10,6 +10,7 @@ class Tenant extends Model
 {
     protected $fillable = [
         'user_id',
+        'property_id',
         'room_id',
         'name',
         'email',
@@ -37,6 +38,11 @@ class Tenant extends Model
     public function room(): BelongsTo
     {
         return $this->belongsTo(Room::class);
+    }
+
+    public function property(): BelongsTo
+    {
+        return $this->belongsTo(Property::class);
     }
 
     public function bills(): HasMany

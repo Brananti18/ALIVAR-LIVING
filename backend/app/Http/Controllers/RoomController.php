@@ -13,30 +13,33 @@ class RoomController extends Controller
     /**
      * Menampilkan daftar kamar milik pemilik yang login.
      */
-   public function index()
-{
-    $properties = Property::where('user_id', auth()->id())
-        ->with('rooms')
-        ->latest()
-        ->get();
+    public function index()
+    {
+        $properties = Property::where('user_id', auth()->id())
+            ->with('rooms')
+            ->latest()
+            ->get();
 
-    $rooms = Room::whereHas('property', function ($query) {
-        $query->where('user_id', auth()->id());
-    })
-        ->with(['property', 'tenant.user'])
-        ->latest()
-        ->get();
+        $rooms = Room::whereHas('property', function ($query) {
+            $query->where('user_id', auth()->id());
+        })
+            ->with(['property', 'tenant.user'])
+            ->latest()
+            ->get();
 
-    $availableTenants = Tenant::with('user')
-        ->whereNull('room_id')
-        ->get();
+        $availableTenants = Tenant::with('user')
+            ->whereHas('property', function ($query) {
+                $query->where('user_id', auth()->id());
+            })
+            ->whereNull('room_id')
+            ->get();
 
-    return view('dashboard.kamar', compact(
-        'properties',
-        'rooms',
-        'availableTenants'
-    ));
-}
+        return view('dashboard.kamar', compact(
+            'properties',
+            'rooms',
+            'availableTenants'
+        ));
+    }
 
     /**
      * Menyimpan kamar baru.
@@ -46,14 +49,27 @@ class RoomController extends Controller
         $validated = $request->validate([
             'property_id' => ['required', 'integer', 'exists:properties,id'],
             'room_number' => ['required', 'string', 'max:255'],
-            'price'       => ['required', 'numeric', 'min:0'],
-            'status'      => ['required', 'in:tersedia,terisi,maintenance'],
-            'tenant_id'   => ['nullable', 'integer', 'exists:tenants,id'],
-            'photo'       => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'status' => ['required', 'in:tersedia,terisi,maintenance'],
+            'tenant_id' => ['nullable', 'integer', 'exists:tenants,id'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
 
+        // Pastikan properti merupakan milik pemilik yang login.
         $property = Property::where('user_id', auth()->id())
             ->findOrFail($validated['property_id']);
+
+        // Pastikan penyewa terdaftar pada properti milik pemilik.
+        $tenant = null;
+
+        if (!empty($validated['tenant_id'])) {
+            $tenant = Tenant::whereKey($validated['tenant_id'])
+                ->whereHas('property', function ($query) {
+                    $query->where('user_id', auth()->id());
+                })
+                ->whereNull('room_id')
+                ->firstOrFail();
+        }
 
         $exists = Room::where('property_id', $property->id)
             ->where('room_number', $validated['room_number'])
@@ -67,7 +83,7 @@ class RoomController extends Controller
                 ->withInput();
         }
 
-        if (!empty($validated['tenant_id'])) {
+        if ($tenant) {
             $validated['status'] = 'terisi';
         }
 
@@ -76,15 +92,17 @@ class RoomController extends Controller
             : null;
 
         $room = Room::create([
-            'property_id' => $validated['property_id'],
+            'property_id' => $property->id,
             'room_number' => $validated['room_number'],
-            'price'       => $validated['price'],
-            'photo'       => $photoPath,
-            'status'      => $validated['status'],
+            'price' => $validated['price'],
+            'photo' => $photoPath,
+            'status' => $validated['status'],
         ]);
 
-        if (!empty($validated['tenant_id'])) {
-            Tenant::where('id', $validated['tenant_id'])->update([
+        // Hubungkan penyewa dengan kamar dan properti yang dipilih.
+        if ($tenant) {
+            $tenant->update([
+                'property_id' => $property->id,
                 'room_id' => $room->id,
             ]);
         }
@@ -105,10 +123,10 @@ class RoomController extends Controller
 
         $validated = $request->validate([
             'room_number' => ['required', 'string', 'max:255'],
-            'price'       => ['required', 'numeric', 'min:0'],
-            'status'      => ['required', 'in:tersedia,terisi,maintenance'],
-            'tenant_id'   => ['nullable', 'integer', 'exists:tenants,id'],
-            'photo'       => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'status' => ['required', 'in:tersedia,terisi,maintenance'],
+            'tenant_id' => ['nullable', 'integer', 'exists:tenants,id'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
 
         $exists = Room::where('property_id', $room->property_id)
@@ -138,6 +156,21 @@ class RoomController extends Controller
                 ->withInput();
         }
 
+        // Pastikan penyewa berada dalam cakupan properti milik pemilik.
+        $tenant = null;
+
+        if ($tenantId) {
+            $tenant = Tenant::whereKey($tenantId)
+                ->whereHas('property', function ($query) {
+                    $query->where('user_id', auth()->id());
+                })
+                ->where(function ($query) use ($room) {
+                    $query->whereNull('room_id')
+                        ->orWhere('room_id', $room->id);
+                })
+                ->firstOrFail();
+        }
+
         // Simpan foto baru jika ada upload.
         $photoPath = $room->photo;
 
@@ -151,19 +184,24 @@ class RoomController extends Controller
             $photoPath = $newPhotoPath;
         }
 
-        // Lepaskan penghuni lama.
+        // Lepaskan penghuni lama jika penghuni berubah atau kamar tidak terisi.
         Tenant::where('room_id', $room->id)
+            ->when($tenantId, function ($query) use ($tenantId) {
+                $query->where('id', '!=', $tenantId);
+            })
             ->update(['room_id' => null]);
 
         $room->update([
             'room_number' => $validated['room_number'],
-            'price'       => $validated['price'],
-            'status'      => $validated['status'],
-            'photo'       => $photoPath,
+            'price' => $validated['price'],
+            'status' => $validated['status'],
+            'photo' => $photoPath,
         ]);
 
-        if ($tenantId) {
-            Tenant::where('id', $tenantId)->update([
+        // Perbarui kamar dan properti penyewa.
+        if ($tenant) {
+            $tenant->update([
+                'property_id' => $room->property_id,
                 'room_id' => $room->id,
             ]);
         }
@@ -213,7 +251,7 @@ class RoomController extends Controller
 
         $property->update([
             'occupied_rooms' => $occupiedCount,
-            'total_rooms'    => max($property->total_rooms, $totalCount),
+            'total_rooms' => max($property->total_rooms, $totalCount),
         ]);
     }
 

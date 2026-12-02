@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Property;
 use App\Models\Tenant;
 use Illuminate\View\View;
 
@@ -12,25 +13,28 @@ class TenantProfileController extends Controller
      */
     public function show(Tenant $tenant): View
     {
-        abort_unless(
-            (int) $tenant->user_id === (int) auth()->id(),
-            403
-        );
+        // Pastikan penyewa terdaftar pada properti milik pemilik.
+        $isOwner = Property::where('user_id', auth()->id())
+            ->whereKey($tenant->property_id)
+            ->exists();
+
+        abort_unless($isOwner, 403);
 
         $tenant->load([
-    'room.property',
-    'bills' => function ($query) {
-        $query->where('user_id', auth()->id())
-            ->latest();
-    },
-]);
+            'room.property',
+            'property',
+            'user',
+            'bills' => function ($query) {
+                $query->where('user_id', auth()->id())
+                    ->latest();
+            },
+        ]);
 
         $bills = $tenant->bills;
 
         $totalBills = $bills->sum('amount');
 
-        $unpaidBills = $bills
-            ->where('status', 'belum_dibayar');
+        $unpaidBills = $bills->where('status', 'belum_dibayar');
 
         $totalUnpaid = $unpaidBills->sum('amount');
 

@@ -210,9 +210,14 @@
             <span>Monitoring Data</span>
         </a>
 
-        <a href="{{ route('admin.announcements') }}" class="menu-item {{ request()->routeIs('admin.announcements*') ? 'active' : '' }}">
+      <a href="{{ route('admin.announcements') }}"
+           class="menu-item {{ request()->routeIs('admin.announcements*') ? 'active' : '' }}">
             <span class="menu-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 11v2a1 1 0 0 0 1 1h2l11 5V5L6 10H4a1 1 0 0 0-1 1z"/>
+                    <path d="M6 14l2 6h4l-3-7"/>
+                    <path d="M20 9a4 4 0 0 1 0 6"/>
+                </svg>
             </span>
             <span>Pengumuman</span>
         </a>
@@ -230,19 +235,26 @@
             <span>Reimbursement</span>
         </a>
 
-        <a href="{{ route('admin.properties.index') }}"
-           class="menu-item {{ request()->routeIs('admin.properties.*') ? 'active' : '' }}">
-            <span class="menu-icon">
-                <svg viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="2"
-                     stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 21V7l9-4 9 4v14"/>
-                    <path d="M7 21v-4h4v4"/>
-                    <path d="M7 9h2m6 0h2m-10 4h2m6 0h2"/>
-                </svg>
-            </span>
-            <span>Manajemen Properti</span>
-        </a>
+        {{-- MENU PENGADUAN ADMIN --}}
+<a href="{{ route('admin.complaints.index') }}"
+   class="menu-item {{ request()->routeIs('admin.complaints.*') ? 'active' : '' }}">
+
+    {{-- Ikon Pengaduan --}}
+    <span class="menu-icon">
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+            <path d="M21 15a4 4 0 0 1-4 4H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/>
+            <path d="M8 10h8M8 14h5"/>
+        </svg>
+    </span>
+
+    {{-- Nama Menu --}}
+    <span>Pengaduan</span>
+</a>
 
     </aside>
 

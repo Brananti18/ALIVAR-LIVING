@@ -294,17 +294,26 @@
                             </td>
                             <td>
                                 <div class="actions">
-                                    <button type="button" class="btn btn-secondary btn-sm"
-                                        onclick="openEditModal(
-                                            '{{ $room->id }}',
-                                            @js($room->room_number),
-                                            '{{ $room->price }}',
-                                            '{{ $room->status }}',
-                                            '{{ $assignedTenant?->id ?? '' }}',
-                                            @js($tenantDisplayName ?? '')
-                                        )">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> Edit
-                                    </button>
+
+<button type="button" class="btn btn-secondary btn-sm"
+    onclick="openEditModal(
+        '{{ $room->id }}',
+        @js($room->room_number),
+        '{{ $room->price }}',
+        '{{ $room->status }}',
+        '{{ $room->property_id }}',
+        '{{ $assignedTenant?->id ?? '' }}',
+        @js($tenantDisplayName ?? '')
+    )">
+    <svg viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20h9"/>
+        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+    </svg>
+    Edit
+</button>
+
 
                                     <button type="button" class="btn btn-danger btn-sm"
                                         onclick="openDeleteModal('{{ route('rooms.destroy', $room) }}', 'Kamar {{ $room->room_number }}', 'Kamar')">
@@ -449,13 +458,15 @@
         roomModal.classList.add('open');
     }
 
-    function openEditModal(id, number, price, status, tenantId = '', tenantName = '') {
+   function openEditModal(id, number, price, status, propertyId, tenantId = '', tenantName = '') {
         roomForm.reset();
         removeTempTenantOption();
         roomForm.action = @js(url('/dashboard/pemilik/kamar')) + '/' + encodeURIComponent(id);
         methodField.innerHTML = '<input type="hidden" name="_method" value="PUT">';
-        document.getElementById('property_id').disabled = true;
-        document.getElementById('property_id').required = false;
+        const propertySelect = document.getElementById('property_id');
+propertySelect.value = String(propertyId);
+propertySelect.disabled = true;
+propertySelect.required = false;
         document.getElementById('room_number').value = number;
         document.getElementById('price').value = price;
         statusSelect.value = status;

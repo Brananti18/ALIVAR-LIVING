@@ -1543,6 +1543,8 @@
                                 'status' => $complaint->status,
                                 'status_label' => $statusLabel,
                                 'status_class' => $statusClass,
+                                'admin_note' => $complaint->admin_note ?? '',
+'forwarded_at' => $complaint->forwarded_at?->translatedFormat('d F Y, H:i') . ' WIB',
                                 'owner_reply' => $complaint->owner_reply ?? '',
                                 'owner_replied_at' => $complaint->owner_replied_at?->translatedFormat('d F Y, H:i') . ' WIB',
                                 'has_replied' => (bool) $complaint->owner_replied_at,
@@ -1656,7 +1658,9 @@
                                         </svg>
                                     </div>
                                     <h3 class="empty-title">Belum Ada Pengaduan Penyewa</h3>
-                                    <p class="empty-desc">Saat penyewa mengirimkan laporan kendala kamar atau fasilitas pada properti Anda, pengaduan akan tampil di sini.</p>
+                                   <p class="empty-desc">
+    Pengaduan akan tampil di sini setelah diperiksa dan diteruskan oleh Admin kepada Pemilik Properti.
+</p>
                                 </div>
                             </td>
                         </tr>
@@ -1958,6 +1962,27 @@
         // Bangun timeline riwayat penanganan
         const timeline = document.getElementById('drawerTimeline');
         timeline.innerHTML = '';
+
+        // Catatan dan penerusan dari Admin
+if (data.forwarded_at) {
+    const itemAdmin = document.createElement('li');
+    itemAdmin.className = 'timeline-item done';
+
+    let adminHtml =
+        '<div class="timeline-title">Pengaduan diperiksa dan diteruskan oleh Admin</div>' +
+        '<div class="timeline-time">' + escapeHtml(data.forwarded_at) + '</div>';
+
+    if (data.admin_note) {
+        adminHtml +=
+            '<div class="timeline-note">' +
+            '<strong>Catatan Admin:</strong><br>' +
+            escapeHtml(data.admin_note) +
+            '</div>';
+    }
+
+    itemAdmin.innerHTML = adminHtml;
+    timeline.appendChild(itemAdmin);
+}
 
         const itemSubmitted = document.createElement('li');
         itemSubmitted.className = 'timeline-item';

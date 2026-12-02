@@ -65,7 +65,9 @@
 
                     <span class="status {{ $c->status }}">
                         @switch($c->status)
-                            @case('pending') Baru Masuk @break
+                           @case('pending')
+    {{ $c->forwarded_at ? 'Diteruskan ke Pemilik' : 'Sedang Ditinjau Admin' }}
+    @break
                             @case('diproses') Diproses @break
                             @case('menunggu_konfirmasi') Menunggu Konfirmasi @break
                             @case('selesai') Selesai @break
@@ -134,11 +136,34 @@
                     </p>
                 @endif
 
-                @if ($c->admin_note)
-                    <p style="margin-top:8px;color:var(--navy)">
-                        Catatan Admin: {{ $c->admin_note }}
-                    </p>
-                @endif
+               {{-- INFORMASI PEMERIKSAAN ADMIN --}}
+@if ($c->forwarded_at)
+    <div style="margin-top:12px;padding:12px;background:#f0fdf4;border-radius:8px;border-left:4px solid #16a34a">
+
+        <strong style="color:#166534">
+            Pengaduan Telah Diteruskan oleh Admin
+        </strong>
+
+        <p style="margin-top:6px;font-size:13px;color:#475569">
+            Diteruskan pada:
+            {{ $c->forwarded_at->translatedFormat('d M Y, H:i') }} WIB
+        </p>
+
+        @if ($c->admin_note)
+            <div style="margin-top:10px">
+                <strong>Catatan Admin:</strong>
+                <p style="margin-top:5px;color:var(--navy)">
+                    {{ $c->admin_note }}
+                </p>
+            </div>
+        @endif
+
+    </div>
+@else
+    <p style="margin-top:12px;color:#64748b;font-size:13px">
+        Pengaduan Anda sedang ditinjau oleh Admin.
+    </p>
+@endif
 
             </div>
         @empty

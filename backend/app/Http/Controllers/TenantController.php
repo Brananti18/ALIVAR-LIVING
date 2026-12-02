@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
 class TenantController extends Controller
 {
     /**
-     * Menampilkan penyewa milik pemilik yang sedang login.
+     * Menampilkan penyewa dari seluruh properti milik pemilik.
      */
     public function index()
     {
@@ -29,8 +29,8 @@ class TenantController extends Controller
             ->orderBy('room_number')
             ->get();
 
-        $tenants = Tenant::where('user_id', $userId)
-            ->with('room.property')
+        $tenants = Tenant::whereIn('property_id', $propertyIds)
+            ->with(['room.property', 'property', 'user'])
             ->latest()
             ->get();
 
@@ -58,6 +58,7 @@ class TenantController extends Controller
             'notes' => ['nullable', 'string', 'max:2000'],
         ]);
 
+        // Pastikan kamar berada di properti milik pemilik yang login.
         $room = Room::whereKey($validated['room_id'])
             ->whereHas('property', function ($query) {
                 $query->where('user_id', auth()->id());
@@ -78,7 +79,12 @@ class TenantController extends Controller
             }
         }
 
+        // Pertahankan perilaku lama user_id agar tidak mengubah
+        // hubungan akun yang sudah tersimpan.
         $validated['user_id'] = auth()->id();
+
+        // Simpan properti berdasarkan kamar yang dipilih.
+        $validated['property_id'] = $room->property_id;
 
         Tenant::create($validated);
 
@@ -106,6 +112,7 @@ class TenantController extends Controller
             'notes' => ['nullable', 'string', 'max:2000'],
         ]);
 
+        // Pastikan kamar tujuan milik pemilik yang login.
         $room = Room::whereKey($validated['room_id'])
             ->whereHas('property', function ($query) {
                 $query->where('user_id', auth()->id());
@@ -126,6 +133,9 @@ class TenantController extends Controller
                     ->withInput();
             }
         }
+
+        // Perbarui properti mengikuti kamar yang dipilih.
+        $validated['property_id'] = $room->property_id;
 
         $tenant->update($validated);
 
@@ -149,12 +159,14 @@ class TenantController extends Controller
     }
 
     /**
-     * Memastikan penyewa milik pemilik yang sedang login.
+     * Memastikan penyewa berada di properti milik pemilik yang login.
      */
     private function authorizeTenant(Tenant $tenant): void
     {
         abort_unless(
-            (int) $tenant->user_id === (int) auth()->id(),
+            Property::where('user_id', auth()->id())
+                ->whereKey($tenant->property_id)
+                ->exists(),
             403
         );
     }

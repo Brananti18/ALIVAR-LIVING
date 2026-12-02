@@ -315,15 +315,22 @@
             <input type="hidden" id="formMethod" name="_method" value="POST">
 
             <div class="field full" style="margin-bottom:16px;">
-                <label for="room_id">Kamar *</label>
-                <select id="room_id" name="room_id" required>
-                    <option value="">Pilih kamar</option>
-                    @foreach ($rooms as $room)
-                        <option value="{{ $room->id }}">
-                           Kamar {{ $room->room_number }}
-                        </option>
-                    @endforeach
-                </select>
+<label for="room_id">Kamar *</label>
+<select id="room_id" name="room_id" required>
+    <option value="">Pilih kamar</option>
+
+    @foreach ($properties as $property)
+        <optgroup label="{{ $property->name }}">
+            @foreach ($property->rooms->sortBy('room_number') as $room)
+                <option value="{{ $room->id }}">
+                    Kamar {{ $room->room_number }}
+                    ({{ ucfirst($room->status) }})
+                </option>
+            @endforeach
+        </optgroup>
+    @endforeach
+</select>
+
             </div>
 
             <div class="field full" style="margin-bottom:16px;">

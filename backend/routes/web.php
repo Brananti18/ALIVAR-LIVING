@@ -12,9 +12,9 @@ use App\Http\Controllers\TenantController;
 use App\Http\Controllers\TenantProfileController;
 use App\Http\Controllers\PenghuniController;
 use App\Http\Controllers\ReimbursementController;
+use App\Http\Controllers\ComplaintController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ComplaintController;
 
 // ========================================
 // SPLASH SCREEN
@@ -24,7 +24,7 @@ Route::get('/', function () {
     if (Auth::check()) {
         return match (Auth::user()->role) {
             'admin' => redirect()->route('dashboard.admin'),
-            'pemilik' => redirect()->route('dashboard.pemilik'),
+            'pemilik' => redirect()->route('dashboard.kamar'),
             'user' => redirect()->route('penghuni.kamar'),
             default => redirect()->route('login'),
         };
@@ -80,10 +80,9 @@ Route::get('/dashboard/admin/monitoring', [AdminDashboardController::class, 'mon
     ->middleware(['auth', 'role:admin'])
     ->name('admin.monitoring');
 
-
- // ========================================
- // MANAJEMEN PROPERTI ADMIN
- // ========================================
+// ========================================
+// MANAJEMEN PROPERTI ADMIN
+// ========================================
 
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/dashboard/admin/properti', [PropertyController::class, 'adminIndex'])
@@ -131,7 +130,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::put('/dashboard/admin/reimbursement/{reimbursement}/penyelesaian', [ReimbursementController::class, 'complete'])
         ->name('admin.reimbursements.complete');
 
-    // Soft delete reimbursement dengan alasan penghapusan
     Route::delete('/dashboard/admin/reimbursement/{reimbursement}', [ReimbursementController::class, 'destroy'])
         ->name('admin.reimbursements.destroy');
 });
@@ -152,7 +150,11 @@ Route::middleware(['auth', 'role:pemilik'])->group(function () {
 // DASHBOARD PEMILIK & PENGUMUMAN
 // ========================================
 
-Route::get('/dashboard/pemilik', [PropertyController::class, 'index'])
+// Dashboard Properti Pemilik dialihkan ke Kamar Kost.
+// Nama route dipertahankan agar tautan lama tidak rusak.
+Route::get('/dashboard/pemilik', function () {
+    return redirect()->route('dashboard.kamar');
+})
     ->middleware(['auth', 'role:pemilik'])
     ->name('dashboard.pemilik');
 
@@ -165,22 +167,6 @@ Route::get('/dashboard/user', function () {
 })
     ->middleware(['auth', 'role:user'])
     ->name('dashboard.user');
-
-// ========================================
-// CRUD PROPERTI
-// ========================================
-
-Route::post('/dashboard/pemilik/properti', [PropertyController::class, 'store'])
-    ->middleware(['auth', 'role:pemilik'])
-    ->name('properties.store');
-
-Route::put('/dashboard/pemilik/properti/{property}', [PropertyController::class, 'update'])
-    ->middleware(['auth', 'role:pemilik'])
-    ->name('properties.update');
-
-Route::delete('/dashboard/pemilik/properti/{property}', [PropertyController::class, 'destroy'])
-    ->middleware(['auth', 'role:pemilik'])
-    ->name('properties.destroy');
 
 // ========================================
 // CRUD KAMAR
@@ -254,10 +240,9 @@ Route::get('/dashboard/pemilik/laporan-pendapatan', [IncomeReportController::cla
     ->middleware(['auth', 'role:pemilik'])
     ->name('dashboard.laporan-pendapatan');
 
-
- // ========================================
- // PENGHUNI
- // ========================================
+// ===============================
+// PENGHUNI
+// ===============================
 
 Route::prefix('dashboard/penghuni')
     ->name('penghuni.')
@@ -285,6 +270,7 @@ Route::prefix('dashboard/penghuni')
 // ===============================
 // PENGADUAN - OWNER
 // ===============================
+
 Route::middleware(['auth', 'role:pemilik'])
     ->prefix('dashboard/pemilik/pengaduan')
     ->name('owner.complaints.')
@@ -299,17 +285,22 @@ Route::middleware(['auth', 'role:pemilik'])
 // ===============================
 // PENGADUAN - ADMIN
 // ===============================
+
 Route::middleware(['auth', 'role:admin'])
     ->prefix('dashboard/admin/pengaduan')
     ->name('admin.complaints.')
     ->group(function () {
         Route::get('/', [ComplaintController::class, 'adminIndex'])
             ->name('index');
+
+        Route::patch('/{complaint}/teruskan', [ComplaintController::class, 'adminForward'])
+            ->name('forward');
     });
 
 // ===============================
 // KONFIRMASI PENGADUAN - TENANT
 // ===============================
+
 Route::middleware(['auth', 'role:user'])
     ->prefix('dashboard/penghuni/pengaduan')
     ->name('penghuni.pengaduan.')

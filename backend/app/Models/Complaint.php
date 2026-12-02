@@ -15,6 +15,7 @@ class Complaint extends Model
         'description',
         'status',
         'admin_note',
+        'forwarded_at',
         'photo_path',
         'owner_reply',
         'rejection_reason',
@@ -25,6 +26,7 @@ class Complaint extends Model
     protected function casts(): array
     {
         return [
+            'forwarded_at' => 'datetime',
             'owner_replied_at' => 'datetime',
             'tenant_confirmed_at' => 'datetime',
         ];
