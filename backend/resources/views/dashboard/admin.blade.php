@@ -33,26 +33,26 @@
 
         /* ====== SIDEBAR ====== */
         .sidebar { width: 240px; flex-shrink: 0; background: var(--navy); color: #ffffff; padding: 24px 16px; display: flex; flex-direction: column; }
-        
-        .brand { 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-            background: #ffffff; 
-            padding: 8px 12px; 
-            border-radius: var(--radius-md); 
-            margin-bottom: 24px; 
+
+        .brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            padding: 8px 12px;
+            border-radius: var(--radius-md);
+            margin-bottom: 24px;
             width: 100%;
         }
-        .brand img { 
-            height: 44px !important; 
-            width: auto !important; 
-            max-width: 100% !important; 
-            object-fit: contain; 
+        .brand img {
+            height: 44px !important;
+            width: auto !important;
+            max-width: 100% !important;
+            object-fit: contain;
         }
 
         .menu-label { color: #64748b; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin: 16px 8px 8px; }
-        
+
         .menu-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 4px; border-radius: var(--radius-md); color: #94a3b8; font-size: 13px; font-weight: 500; transition: all 0.2s ease; }
         .menu-item:hover { background: var(--navy-light); color: #ffffff; }
         .menu-item.active { background: var(--blue); color: #ffffff; font-weight: 600; }
@@ -61,28 +61,28 @@
 
         /* ====== MAIN CONTENT & TOPBAR ====== */
         .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-        
+
         .topbar { height: 64px; background: var(--card-bg); border-bottom: 1px solid var(--slate-200); padding: 0 32px; display: flex; align-items: center; justify-content: flex-end; position: sticky; top: 0; z-index: 20; }
 
         .top-actions { display: flex; align-items: center; gap: 16px; }
-        .icon-button { 
-            width: 38px; height: 38px; display: grid; place-items: center; 
+        .icon-button {
+            width: 38px; height: 38px; display: grid; place-items: center;
             border: 0; border-radius: 50%; background: transparent; color: var(--slate-500); transition: 0.2s; cursor: pointer;
         }
         .icon-button:hover { background: var(--slate-100); color: var(--navy); }
         .icon-button svg { width: 20px; height: 20px; }
 
-        .avatar { 
-            width: 38px; 
-            height: 38px; 
-            border: 1.5px solid #bfdbfe; 
-            border-radius: 50%; 
-            background: #dbeafe; 
-            color: #1d4ed8; 
-            display: grid; 
-            place-items: center; 
-            font-weight: 700; 
-            font-size: 15px; 
+        .avatar {
+            width: 38px;
+            height: 38px;
+            border: 1.5px solid #bfdbfe;
+            border-radius: 50%;
+            background: #dbeafe;
+            color: #1d4ed8;
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            font-size: 15px;
             cursor: pointer;
             transition: all 0.2s ease;
             box-shadow: 0 1px 3px rgba(37, 99, 235, 0.12);
@@ -91,19 +91,19 @@
 
         /* Menu Akun Dropdown */
         .account-menu { position: relative; }
-        .account-dropdown { 
-            position: absolute; top: calc(100% + 8px); right: 0; width: 240px; padding: 8px; 
-            background: var(--card-bg); border: 1px solid var(--slate-200); 
-            border-radius: var(--radius-lg); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); z-index: 100; 
+        .account-dropdown {
+            position: absolute; top: calc(100% + 8px); right: 0; width: 240px; padding: 8px;
+            background: var(--card-bg); border: 1px solid var(--slate-200);
+            border-radius: var(--radius-lg); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); z-index: 100;
         }
         .account-dropdown[hidden] { display: none; }
         .account-info { padding: 8px 12px; display: flex; flex-direction: column; text-align: left; }
         .account-info strong { font-size: 14px; color: var(--navy); }
         .account-info small { color: var(--slate-500); font-size: 12px; }
         .account-divider { height: 1px; background: var(--slate-200); margin: 6px 0; }
-        .account-item { 
-            width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; 
-            border: 0; border-radius: var(--radius-md); background: transparent; 
+        .account-item {
+            width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+            border: 0; border-radius: var(--radius-md); background: transparent;
             color: var(--slate-800); font-size: 13px; font-weight: 500; transition: 0.2s; text-decoration: none; cursor: pointer;
         }
         .account-item:hover { background: var(--slate-100); color: var(--blue); }
@@ -262,9 +262,6 @@
     <main class="main">
         <header class="topbar">
             <div class="top-actions">
-                <button class="icon-button" type="button" aria-label="Notifikasi">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                </button>
 
                 <div class="account-menu">
                     <button class="avatar" id="accountMenuButton" type="button" aria-expanded="false" aria-controls="accountDropdown">
@@ -466,15 +463,15 @@
 const accBtn = document.getElementById('accountMenuButton');
 const accDrop = document.getElementById('accountDropdown');
 if (accBtn && accDrop) {
-    accBtn.addEventListener('click', e => { 
-        e.stopPropagation(); 
-        accDrop.hidden = !accDrop.hidden; 
-        accBtn.setAttribute('aria-expanded', !accDrop.hidden); 
+    accBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        accDrop.hidden = !accDrop.hidden;
+        accBtn.setAttribute('aria-expanded', !accDrop.hidden);
     });
     accDrop.addEventListener('click', e => e.stopPropagation());
-    document.addEventListener('click', () => { 
-        accDrop.hidden = true; 
-        accBtn.setAttribute('aria-expanded', 'false'); 
+    document.addEventListener('click', () => {
+        accDrop.hidden = true;
+        accBtn.setAttribute('aria-expanded', 'false');
     });
 }
 </script>
