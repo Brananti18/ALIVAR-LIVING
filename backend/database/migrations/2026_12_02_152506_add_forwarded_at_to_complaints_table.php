@@ -1,44 +1,26 @@
 <?php
 
-namespace App\Models;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
-class Complaint extends Model
+return new class extends Migration
 {
-    protected $fillable = [
-        'tenant_id',
-        'room_id',
-        'title',
-        'category',
-        'description',
-        'status',
-        'admin_note',
-        'photo_path',
-        'owner_reply',
-        'rejection_reason',
-        'owner_replied_at',
-        'tenant_confirmed_at',
-        'forwarded_at',
-    ];
-
-    protected function casts(): array
+    public function up(): void
     {
-        return [
-            'owner_replied_at' => 'datetime',
-            'tenant_confirmed_at' => 'datetime',
-            'forwarded_at' => 'datetime',
-        ];
+        if (! Schema::hasColumn('complaints', 'forwarded_at')) {
+            Schema::table('complaints', function (Blueprint $table) {
+                $table->timestamp('forwarded_at')->nullable();
+            });
+        }
     }
 
-    public function tenant(): BelongsTo
+    public function down(): void
     {
-        return $this->belongsTo(Tenant::class);
+        if (Schema::hasColumn('complaints', 'forwarded_at')) {
+            Schema::table('complaints', function (Blueprint $table) {
+                $table->dropColumn('forwarded_at');
+            });
+        }
     }
-
-    public function room(): BelongsTo
-    {
-        return $this->belongsTo(Room::class);
-    }
-}
+};

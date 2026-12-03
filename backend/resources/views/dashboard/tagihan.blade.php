@@ -330,7 +330,7 @@
                     <option value="">Pilih penyewa</option>
                    @foreach ($tenants as $tenant)
     <option value="{{ $tenant->id }}">
-        {{ $tenant->user?->name ?? $tenant->name }}
+        {{ $tenant->name ?? $tenant->user?->name }}
     </option>
 @endforeach
                 </select>

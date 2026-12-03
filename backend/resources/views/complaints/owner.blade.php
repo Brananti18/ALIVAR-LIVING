@@ -1519,7 +1519,7 @@
                     <tbody id="complaintsTableBody">
                     @forelse($complaints as $complaint)
                         @php
-                           $tenantName = $complaint->tenant->user?->name ?? $complaint->tenant->name ?? 'Tenant tidak tersedia';
+                           $tenantName = $complaint->tenant?->name ?? $complaint->tenant?->user?->name ?? 'Tenant tidak tersedia';
                             $roomNumber = $complaint->room->room_number ?? 'Tanpa kamar';
                             $propertyName = $complaint->room?->property?->name ?? 'Properti tidak tersedia';
                             $createdDate = $complaint->created_at?->format('d/m/Y') ?? '-';
