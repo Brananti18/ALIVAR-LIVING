@@ -6,10 +6,16 @@ use App\Models\Property;
 use App\Models\Room;
 use App\Models\Tenant;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Storage;
 
 class RoomController extends Controller
 {
+    private const DEFAULT_FACILITIES = [
+        'AC', 'Wi-Fi', 'Kasur', 'Lemari', 'Meja', 'Kursi',
+        'Kamar mandi dalam', 'Water heater', 'Televisi', 'Kulkas',
+    ];
+
     /**
      * Menampilkan daftar kamar milik pemilik yang login.
      */
@@ -23,7 +29,7 @@ class RoomController extends Controller
         $rooms = Room::whereHas('property', function ($query) {
             $query->where('user_id', auth()->id());
         })
-            ->with(['property', 'tenant.user'])
+            ->with(['property', 'tenant.user', 'facilities'])
             ->latest()
             ->get();
 
@@ -53,6 +59,10 @@ class RoomController extends Controller
             'status' => ['required', 'in:tersedia,terisi,maintenance'],
             'tenant_id' => ['nullable', 'integer', 'exists:tenants,id'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'facilities' => ['sometimes', 'array'],
+            'facilities.*' => ['string', Rule::in(self::DEFAULT_FACILITIES)],
+            'custom_facilities' => ['sometimes', 'array'],
+            'custom_facilities.*' => ['string', 'max:100', 'distinct:ignore_case'],
         ]);
 
         // Pastikan properti merupakan milik pemilik yang login.
@@ -99,6 +109,12 @@ class RoomController extends Controller
             'status' => $validated['status'],
         ]);
 
+        $this->syncFacilities(
+            $room,
+            $validated['facilities'] ?? [],
+            $validated['custom_facilities'] ?? []
+        );
+
         // Hubungkan penyewa dengan kamar dan properti yang dipilih.
         if ($tenant) {
             $tenant->update([
@@ -127,6 +143,10 @@ class RoomController extends Controller
             'status' => ['required', 'in:tersedia,terisi,maintenance'],
             'tenant_id' => ['nullable', 'integer', 'exists:tenants,id'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'facilities' => ['sometimes', 'array'],
+            'facilities.*' => ['string', Rule::in(self::DEFAULT_FACILITIES)],
+            'custom_facilities' => ['sometimes', 'array'],
+            'custom_facilities.*' => ['string', 'max:100', 'distinct:ignore_case'],
         ]);
 
         $exists = Room::where('property_id', $room->property_id)
@@ -198,6 +218,12 @@ class RoomController extends Controller
             'photo' => $photoPath,
         ]);
 
+        $this->syncFacilities(
+            $room,
+            $validated['facilities'] ?? [],
+            $validated['custom_facilities'] ?? []
+        );
+
         // Perbarui kamar dan properti penyewa.
         if ($tenant) {
             $tenant->update([
@@ -236,6 +262,43 @@ class RoomController extends Controller
         return redirect()
             ->route('dashboard.kamar')
             ->with('success', 'Kamar berhasil dihapus.');
+    }
+
+    /**
+     * Simpan ulang fasilitas bawaan dan custom untuk kamar.
+     */
+    private function syncFacilities(Room $room, array $defaultFacilities, array $customFacilities): void
+    {
+        $room->facilities()->delete();
+        $rows = [];
+
+        foreach (array_unique($defaultFacilities) as $facilityName) {
+            if (in_array($facilityName, self::DEFAULT_FACILITIES, true)) {
+                $rows[] = ['facility_name' => $facilityName, 'type' => 'default'];
+            }
+        }
+
+        $defaultNames = array_map('mb_strtolower', self::DEFAULT_FACILITIES);
+        $seenCustom = [];
+
+        foreach ($customFacilities as $facilityName) {
+            $facilityName = trim($facilityName);
+            if ($facilityName === '' || mb_strlen($facilityName) > 100) {
+                continue;
+            }
+
+            $normalized = mb_strtolower($facilityName);
+            if (in_array($normalized, $defaultNames, true) || in_array($normalized, $seenCustom, true)) {
+                continue;
+            }
+
+            $seenCustom[] = $normalized;
+            $rows[] = ['facility_name' => $facilityName, 'type' => 'custom'];
+        }
+
+        if ($rows) {
+            $room->facilities()->createMany($rows);
+        }
     }
 
     /**

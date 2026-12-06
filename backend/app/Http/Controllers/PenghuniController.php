@@ -17,15 +17,18 @@ use Illuminate\Http\Request;
 class PenghuniController extends Controller
 {
     /** Tenant milik akun yang sedang login (null jika belum didaftarkan pemilik). */
-    private function tenant(): ?Tenant
-    {
-        abort_unless(auth()->user()->role === 'user', 403);
+   private function tenant(): ?Tenant
+{
+    abort_unless(auth()->user()->role === 'user', 403);
 
-        return Tenant::with('room.property')
-            ->whereRaw('LOWER(email) = ?', [strtolower(auth()->user()->email)])
-            ->latest('id')
-            ->first();
-    }
+    return Tenant::with([
+        'room.property',
+        'room.facilities',
+    ])
+        ->whereRaw('LOWER(email) = ?', [strtolower(auth()->user()->email)])
+        ->latest('id')
+        ->first();
+}
 
     public function kamar()
     {

@@ -127,7 +127,7 @@
         }
         .modal-backdrop.open { opacity: 1; visibility: visible; pointer-events: auto; }
         .modal {
-            background: var(--card-bg); width: 100%; max-width: 560px; padding: 28px;
+            background: var(--card-bg); width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; padding: 28px;
             border-radius: var(--radius-xl); box-shadow: var(--shadow-modal); position: relative;
             transform: scale(0.88) translateY(16px);
             transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -146,6 +146,18 @@
         }
         .field input:focus, .field select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
         .field small { font-size: 12px; color: var(--slate-500); }
+        .facility-section { border: 1px solid var(--slate-200); border-radius: var(--radius-md); padding: 14px; background: #fcfdff; }
+        .facility-section-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+        .facility-section-title strong { font-size: 13px; }
+        .facility-checklist { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+        .facility-check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--navy); cursor: pointer; }
+        .facility-check input { width: 16px; height: 16px; accent-color: var(--primary); }
+        .custom-facility-entry { display: flex; gap: 8px; }
+        .custom-facility-entry input { flex: 1; min-width: 0; }
+        .custom-facility-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .custom-facility-chip { display: inline-flex; align-items: center; gap: 7px; padding: 6px 9px; border-radius: 999px; background: var(--primary-soft); color: #1d4ed8; font-size: 12px; font-weight: 600; }
+        .custom-facility-chip button { border: 0; background: transparent; color: inherit; padding: 0; line-height: 1; font-size: 16px; }
+        @media (max-width: 520px) { .facility-checklist { grid-template-columns: 1fr; } .custom-facility-entry { flex-direction: column; } }
         .modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--slate-200); }
 
         .empty-state {
@@ -303,7 +315,11 @@
         '{{ $room->status }}',
         '{{ $room->property_id }}',
         '{{ $assignedTenant?->id ?? '' }}',
-        @js($tenantDisplayName ?? '')
+        @js($tenantDisplayName ?? ''),
+        @js($room->facilities->map(fn ($facility) => [
+            'facility_name' => $facility->facility_name,
+            'type' => $facility->type,
+        ])->values())
     )">
     <svg viewBox="0 0 24 24" fill="none"
         stroke="currentColor" stroke-width="2"
@@ -414,6 +430,28 @@
                         <option value="maintenance">Maintenance</option>
                     </select>
                 </div>
+
+                <div class="field full facility-section">
+                    <div class="facility-section-title"><strong>Fasilitas Kamar</strong><small>Pilih fasilitas yang tersedia</small></div>
+                    <div class="facility-checklist">
+                        @foreach (['AC', 'Wi-Fi', 'Kasur', 'Lemari', 'Meja', 'Kursi', 'Kamar mandi dalam', 'Water heater', 'Televisi', 'Kulkas'] as $facility)
+                            <label class="facility-check">
+                                <input type="checkbox" name="facilities[]" value="{{ $facility }}" class="default-facility-checkbox">
+                                <span>{{ $facility }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="field full facility-section">
+                    <div class="facility-section-title"><strong>Fasilitas Tambahan</strong><small>Fasilitas custom</small></div>
+                    <div class="custom-facility-entry">
+                        <input type="text" id="customFacilityInput" maxlength="100" placeholder="Contoh: Balkon pribadi">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="addCustomFacility()">Tambah</button>
+                    </div>
+                    <div id="customFacilityList" class="custom-facility-list"></div>
+                    <small>Tambahkan fasilitas yang belum tersedia pada daftar bawaan.</small>
+                </div>
             </div>
 
             <div class="modal-actions">
@@ -430,6 +468,59 @@
     const methodField = document.getElementById('methodField');
     const tenantSelect = document.getElementById('tenant_id');
     const statusSelect = document.getElementById('room_status');
+    const customFacilityInput = document.getElementById('customFacilityInput');
+    const customFacilityList = document.getElementById('customFacilityList');
+
+    function resetFacilities() {
+        document.querySelectorAll('.default-facility-checkbox').forEach(checkbox => checkbox.checked = false);
+        customFacilityList.innerHTML = '';
+        customFacilityInput.value = '';
+    }
+
+    function addCustomFacility(value = null) {
+        const facilityName = String(value ?? customFacilityInput.value).trim();
+        if (!facilityName) { customFacilityInput.focus(); return; }
+        if (facilityName.length > 100) { alert('Nama fasilitas maksimal 100 karakter.'); return; }
+
+        const existingNames = [
+            ...Array.from(document.querySelectorAll('.default-facility-checkbox:checked')).map(item => item.value.toLowerCase()),
+            ...Array.from(customFacilityList.querySelectorAll('input[name="custom_facilities[]"]')).map(item => item.value.trim().toLowerCase())
+        ];
+        if (existingNames.includes(facilityName.toLowerCase())) {
+            if (value === null) alert('Fasilitas tersebut sudah dipilih atau ditambahkan.');
+            customFacilityInput.value = '';
+            return;
+        }
+
+        const chip = document.createElement('span');
+        chip.className = 'custom-facility-chip';
+        const label = document.createElement('span');
+        label.textContent = facilityName;
+        const hidden = document.createElement('input');
+        hidden.type = 'hidden'; hidden.name = 'custom_facilities[]'; hidden.value = facilityName;
+        const remove = document.createElement('button');
+        remove.type = 'button'; remove.setAttribute('aria-label', 'Hapus ' + facilityName); remove.textContent = '×';
+        remove.addEventListener('click', () => chip.remove());
+        chip.append(label, hidden, remove);
+        customFacilityList.appendChild(chip);
+        customFacilityInput.value = '';
+        if (value === null) customFacilityInput.focus();
+    }
+
+    customFacilityInput.addEventListener('keydown', event => {
+        if (event.key === 'Enter') { event.preventDefault(); addCustomFacility(); }
+    });
+
+    function loadFacilities(facilities = []) {
+        resetFacilities();
+        facilities.forEach(facility => {
+            const name = facility.facility_name ?? '';
+            if (facility.type === 'custom') { addCustomFacility(name); return; }
+            const checkbox = Array.from(document.querySelectorAll('.default-facility-checkbox')).find(item => item.value === name);
+            if (checkbox) checkbox.checked = true;
+            else if (name) addCustomFacility(name);
+        });
+    }
 
     function syncStatusWithTenant() {
         if (tenantSelect.value !== '') {
@@ -447,6 +538,7 @@
     function openAddModal() {
         roomForm.reset();
         removeTempTenantOption();
+        resetFacilities();
         roomForm.action = @js(route('rooms.store'));
         methodField.innerHTML = '';
         document.getElementById('property_id').disabled = false;
@@ -458,9 +550,10 @@
         roomModal.classList.add('open');
     }
 
-   function openEditModal(id, number, price, status, propertyId, tenantId = '', tenantName = '') {
+   function openEditModal(id, number, price, status, propertyId, tenantId = '', tenantName = '', facilities = []) {
         roomForm.reset();
         removeTempTenantOption();
+        resetFacilities();
         roomForm.action = @js(url('/dashboard/pemilik/kamar')) + '/' + encodeURIComponent(id);
         methodField.innerHTML = '<input type="hidden" name="_method" value="PUT">';
         const propertySelect = document.getElementById('property_id');
@@ -485,6 +578,7 @@ propertySelect.required = false;
             tenantSelect.value = '';
         }
 
+        loadFacilities(facilities);
         document.getElementById('modalTitle').textContent = 'Edit Kamar';
         document.getElementById('saveButton').textContent = 'Simpan Perubahan';
         roomModal.classList.add('open');
