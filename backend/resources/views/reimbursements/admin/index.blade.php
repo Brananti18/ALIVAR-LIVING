@@ -1576,82 +1576,8 @@
 
 <div class="app">
 
-    <!-- SIDEBAR (100% IDENTIK DENGAN DASHBOARD ADMIN ASLI) -->
-    <aside class="sidebar">
-        <div class="brand">
-            <img src="{{ asset('images/alivare-logo.png') }}" alt="Logo Alivare">
-        </div>
-
-        <div class="menu-label">MENU UTAMA</div>
-        <a href="{{ route('dashboard.admin') }}" class="menu-item {{ request()->routeIs('dashboard.admin') ? 'active' : '' }}">
-            <span class="menu-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-            </span>
-            <span>Dashboard</span>
-        </a>
-
-        <div class="menu-label">MONITORING</div>
-        <a href="{{ route('admin.users') }}" class="menu-item {{ request()->routeIs('admin.users*') ? 'active' : '' }}">
-            <span class="menu-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            </span>
-            <span>Ringkasan Pengguna</span>
-        </a>
-
-        <a href="{{ route('admin.monitoring') }}" class="menu-item {{ request()->routeIs('admin.monitoring*') ? 'active' : '' }}">
-            <span class="menu-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V7l9-4 9 4v14"/><path d="M7 21v-4h4v4M7 9h2m6 0h2m-10 4h2m6 0h2"/></svg>
-            </span>
-            <span>Monitoring Data</span>
-        </a>
-
-      <a href="{{ route('admin.announcements') }}"
-           class="menu-item {{ request()->routeIs('admin.announcements*') ? 'active' : '' }}">
-            <span class="menu-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 11v2a1 1 0 0 0 1 1h2l11 5V5L6 10H4a1 1 0 0 0-1 1z"/>
-                    <path d="M6 14l2 6h4l-3-7"/>
-                    <path d="M20 9a4 4 0 0 1 0 6"/>
-                </svg>
-            </span>
-            <span>Pengumuman</span>
-        </a>
-
-        <a href="{{ route('admin.reimbursements.index') }}"
-           class="menu-item {{ request()->routeIs('admin.reimbursements.*') ? 'active' : '' }}">
-            <span class="menu-icon">
-                <svg viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="2"
-                     stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="16" rx="2"/>
-                    <path d="M7 9h10M7 13h6M7 17h4"/>
-                </svg>
-            </span>
-            <span>Reimbursement</span>
-        </a>
-
-        {{-- MENU PENGADUAN ADMIN --}}
-<a href="{{ route('admin.complaints.index') }}"
-   class="menu-item {{ request()->routeIs('admin.complaints.*') ? 'active' : '' }}">
-
-    {{-- Ikon Pengaduan --}}
-    <span class="menu-icon">
-        <svg viewBox="0 0 24 24"
-             fill="none"
-             stroke="currentColor"
-             stroke-width="2"
-             stroke-linecap="round"
-             stroke-linejoin="round">
-            <path d="M21 15a4 4 0 0 1-4 4H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/>
-            <path d="M8 10h8M8 14h5"/>
-        </svg>
-    </span>
-
-    {{-- Nama Menu --}}
-    <span>Pengaduan</span>
-</a>
-
-    </aside>
+   <!-- SIDEBAR -->
+    @include('components.admin-sidebar')
 
     <!-- MAIN -->
     <main class="main">

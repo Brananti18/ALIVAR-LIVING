@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Complaint extends Model
 {
@@ -40,5 +41,18 @@ class Complaint extends Model
     public function room(): BelongsTo
     {
         return $this->belongsTo(Room::class);
+    }
+
+    public function technicians(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Technician::class,
+            'complaint_technician'
+        )->withPivot([
+            'assigned_by',
+            'status',
+            'notes',
+            'assigned_at',
+        ])->withTimestamps();
     }
 }

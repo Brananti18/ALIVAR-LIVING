@@ -211,6 +211,44 @@
             box-sizing: border-box;
         }
 
+/* Back Button */
+        .profile-back-button {
+            display: inline-flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 14px;
+            background-color: #ffffff;
+            color: var(--slate-700);
+            border: 1px solid var(--slate-300);
+            border-radius: 9px;
+            font-size: 13.5px;
+            font-weight: 600;
+            line-height: 1.2;
+            text-decoration: none;
+            box-shadow: var(--shadow-xs);
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+
+        .profile-back-button svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            display: block;
+            transition: transform 0.2s ease;
+        }
+
+        .profile-back-button:hover {
+            background-color: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .profile-back-button:hover svg {
+            transform: translateX(-2px);
+        }
+
         /* Page Header */
         .page-header {
             display: flex;
@@ -1106,21 +1144,51 @@
 
         <!-- Body Profil -->
         <main class="content-body">
-            <!-- Header Judul -->
-            <div class="page-header">
-                <div>
-<nav class="breadcrumb" aria-label="Breadcrumb">
+            <!-- Tombol Kembali -->
+<div style="margin-bottom: 16px;">
     @if(auth()->user()->role === 'user')
-        <a href="{{ route('penghuni.kamar') }}">Dashboard</a>
+        <a href="{{ route('penghuni.kamar') }}"
+           class="profile-back-button">
+            <svg width="16" height="16" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M19 12H5"/>
+                <path d="M12 19l-7-7 7-7"/>
+            </svg>
+            <span>Kembali</span>
+        </a>
     @elseif(auth()->user()->role === 'admin')
-        <a href="{{ route('dashboard.admin') }}">Dashboard</a>
+        <a href="{{ route('dashboard.admin') }}"
+           class="profile-back-button">
+            <svg width="16" height="16" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M19 12H5"/>
+                <path d="M12 19l-7-7 7-7"/>
+            </svg>
+            <span>Kembali</span>
+        </a>
     @else
-        <a href="{{ route('dashboard.pemilik') }}">Dashboard</a>
+        <a href="{{ route('dashboard.pemilik') }}"
+           class="profile-back-button">
+            <svg width="16" height="16" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M19 12H5"/>
+                <path d="M12 19l-7-7 7-7"/>
+            </svg>
+            <span>Kembali</span>
+        </a>
     @endif
+</div>
 
-    <span class="breadcrumb-separator">/</span>
-    <span class="breadcrumb-current">Profil Saya</span>
-</nav>
+<!-- Header Judul -->
+<div class="page-header">
+                <div>
+
                     <h1 class="page-title">Profil Saya</h1>
                     <p class="page-subtitle">Kelola informasi pribadi, identitas akun, dan pengaturan keamanan Anda.</p>
                 </div>

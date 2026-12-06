@@ -1269,6 +1269,79 @@
                 grid-template-columns: 1fr;
             }
         }
+
+        /* DESAIN KARTU TEKNISI */
+.technician-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.technician-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.technician-option:hover {
+    border-color: #93baff;
+    background: #f8fbff;
+}
+
+.technician-option.selected {
+    border-color: #2563eb;
+    background: #eff6ff;
+}
+
+.technician-option input {
+    width: 17px;
+    height: 17px;
+    margin-top: 3px;
+    accent-color: #2563eb;
+    flex-shrink: 0;
+}
+
+.technician-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.technician-name {
+    font-weight: 700;
+    font-size: 14px;
+    color: #1e293b;
+}
+
+.technician-specialization {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 5px;
+}
+
+.technician-phone {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 7px;
+}
+
+.technician-selected-count {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+@media (max-width: 600px) {
+    .technician-list {
+        grid-template-columns: 1fr;
+    }
+}
     </style>
 </head>
 <body>
@@ -1532,6 +1605,16 @@
                             $payload = [
                                 'id' => $complaint->id,
                                 'action' => route('owner.complaints.update', $complaint),
+                                'technician_action' => route('owner.complaints.assign-technicians', $complaint),
+'technicians' => $technicians->map(function ($technician) use ($complaint) {
+    return [
+        'id' => $technician->id,
+        'name' => $technician->name,
+        'phone' => $technician->phone,
+        'specialization' => $technician->specialization,
+        'selected' => $complaint->technicians->contains('id', $technician->id),
+    ];
+})->values(),
                                 'tenant_name' => $tenantName,
                                 'room_number' => $roomNumber,
                                 'property_name' => $propertyName,
@@ -1802,6 +1885,41 @@
             </div>
         </div>
 
+
+        <!-- Form Penugasan Teknisi -->
+        <div id="drawerTechnicianSection" style="margin-top: 20px; display: none;">
+            <h4 class="drawer-section-title">Penugasan Teknisi</h4>
+            <div class="action-card">
+                <form id="drawerTechnicianForm" method="POST" action="">
+                    @csrf
+
+                    <div class="field">
+                        <label>Pilih Teknisi</label>
+                        <div id="drawerTechnicianList" class="technician-list"></div>
+                        <div id="technicianSelectedCount" class="technician-selected-count">
+                            Belum ada teknisi dipilih
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="drawerTechnicianNotes">Catatan Penugasan</label>
+                        <textarea
+                            name="technician_notes"
+                            id="drawerTechnicianNotes"
+                            maxlength="2000"
+                            placeholder="Contoh: Mohon melakukan pemeriksaan instalasi dan peralatan di kamar penyewa..."
+                        ></textarea>
+                    </div>
+
+                    <div style="display:flex; justify-content:flex-end; margin-top:6px;">
+                        <button type="submit" class="btn btn-primary">
+                            Simpan Penugasan Teknisi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <!-- Info jika sudah Selesai -->
         <div id="drawerCompletedSection" class="completed-banner" style="display: none;">
             <strong>Pengaduan Telah Selesai.</strong> Penyewa sudah mengonfirmasi bahwa permasalahan telah diselesaikan.
@@ -1869,6 +1987,18 @@
             backdrop.addEventListener('click', function () {
                 sidebar.classList.remove('open');
                 backdrop.classList.remove('show');
+            });
+        }
+
+        // Validasi minimal satu teknisi sebelum form penugasan dikirim.
+        const technicianForm = document.getElementById('drawerTechnicianForm');
+        if (technicianForm) {
+            technicianForm.addEventListener('submit', function (event) {
+                const selected = technicianForm.querySelectorAll('input[name="technician_ids[]"]:checked');
+                if (selected.length === 0) {
+                    event.preventDefault();
+                    alert('Silakan pilih minimal satu teknisi.');
+                }
             });
         }
 
@@ -2016,9 +2146,72 @@ if (data.forwarded_at) {
         }
 
         // Form tindakan vs banner selesai
-        const actionSec = document.getElementById('drawerActionSection');
-        const completedSec = document.getElementById('drawerCompletedSection');
-        const allowedToEdit = ['pending', 'diproses', 'menunggu_konfirmasi', 'ditolak'].includes(data.status);
+      
+const actionSec = document.getElementById('drawerActionSection');
+const completedSec = document.getElementById('drawerCompletedSection');
+const technicianSec = document.getElementById('drawerTechnicianSection');
+const technicianForm = document.getElementById('drawerTechnicianForm');
+const technicianList = document.getElementById('drawerTechnicianList');
+const technicianSelectedCount = document.getElementById('technicianSelectedCount');
+const technicianNotes = document.getElementById('drawerTechnicianNotes');
+
+const allowedToEdit = ['pending', 'diproses', 'menunggu_konfirmasi', 'ditolak'].includes(data.status);
+const canAssignTechnicians = ['pending', 'diproses', 'menunggu_konfirmasi'].includes(data.status);
+
+// Form penugasan hanya tersedia untuk pengaduan yang masih dapat ditangani.
+technicianSec.style.display = canAssignTechnicians ? 'block' : 'none';
+
+if (canAssignTechnicians) {
+    technicianForm.action = data.technician_action;
+    technicianList.innerHTML = '';
+
+    (data.technicians || []).forEach(function (technician) {
+        const card = document.createElement('label');
+        card.className = 'technician-option';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.name = 'technician_ids[]';
+        checkbox.value = technician.id;
+        checkbox.checked = Boolean(technician.selected);
+
+        const info = document.createElement('div');
+        info.className = 'technician-info';
+
+        const name = document.createElement('div');
+        name.className = 'technician-name';
+        name.textContent = technician.name || 'Teknisi';
+
+        const specialization = document.createElement('div');
+        specialization.className = 'technician-specialization';
+        specialization.textContent = 'Spesialisasi: ' + (technician.specialization || '-');
+
+        const phone = document.createElement('div');
+        phone.className = 'technician-phone';
+        phone.textContent = 'Telepon: ' + (technician.phone || '-');
+
+        info.appendChild(name);
+        info.appendChild(specialization);
+        info.appendChild(phone);
+        card.appendChild(checkbox);
+        card.appendChild(info);
+        technicianList.appendChild(card);
+
+        function updateCard() {
+            card.classList.toggle('selected', checkbox.checked);
+            const selectedCount = technicianList.querySelectorAll('input[name="technician_ids[]"]:checked').length;
+            technicianSelectedCount.textContent = selectedCount > 0
+                ? selectedCount + ' teknisi dipilih'
+                : 'Belum ada teknisi dipilih';
+        }
+
+        checkbox.addEventListener('change', updateCard);
+        updateCard();
+    });
+
+    technicianNotes.value = '';
+}
+
 
         if (allowedToEdit) {
             actionSec.style.display = 'block';

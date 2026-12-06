@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminBillController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BillController;
@@ -15,6 +16,8 @@ use App\Http\Controllers\ReimbursementController;
 use App\Http\Controllers\ComplaintController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\TechnicianController;
+use App\Http\Controllers\AdminPaymentController;
 
 // ========================================
 // SPLASH SCREEN
@@ -96,6 +99,29 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::delete('/dashboard/admin/properti/{property}', [PropertyController::class, 'adminDestroy'])
         ->name('admin.properties.destroy');
+
+    Route::get('/dashboard/admin/tagihan', [AdminBillController::class, 'index'])
+    ->name('admin.bills.index');
+
+    // VERIFIKASI PEMBAYARAN
+Route::get('/dashboard/admin/pembayaran', [AdminPaymentController::class, 'index'])
+    ->name('admin.payments.index');
+
+Route::put('/dashboard/admin/pembayaran/{payment}/verifikasi', [AdminPaymentController::class, 'decide'])
+    ->name('admin.payments.decide');
+
+        // MANAJEMEN TEKNISI
+Route::get('/dashboard/admin/teknisi', [TechnicianController::class, 'index'])
+    ->name('admin.technicians.index');
+
+Route::post('/dashboard/admin/teknisi', [TechnicianController::class, 'store'])
+    ->name('admin.technicians.store');
+
+Route::put('/dashboard/admin/teknisi/{technician}', [TechnicianController::class, 'update'])
+    ->name('admin.technicians.update');
+
+Route::delete('/dashboard/admin/teknisi/{technician}', [TechnicianController::class, 'destroy'])
+    ->name('admin.technicians.destroy');
 });
 
 // ========================================
@@ -265,6 +291,9 @@ Route::prefix('dashboard/penghuni')
 
         Route::get('/pengumuman', [PenghuniController::class, 'pengumuman'])
             ->name('pengumuman');
+            
+        Route::get('/pembayaran/{payment}/struk', [PenghuniController::class, 'struk'])
+    ->name('pembayaran.struk');
     });
 
 // ===============================
@@ -280,6 +309,9 @@ Route::middleware(['auth', 'role:pemilik'])
 
         Route::patch('/{complaint}', [ComplaintController::class, 'ownerUpdate'])
             ->name('update');
+        
+        Route::post('/{complaint}/teknisi', [ComplaintController::class, 'assignTechnicians'])
+    ->name('assign-technicians');
     });
 
 // ===============================

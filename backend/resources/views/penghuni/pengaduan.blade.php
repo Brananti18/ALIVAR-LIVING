@@ -1714,6 +1714,52 @@
                             </div>
                         @endif
 
+{{-- INFORMASI TEKNISI YANG DITUGASKAN --}}
+@if ($c->technicians->isNotEmpty())
+    <div style="margin-top:12px;padding:14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px">
+
+        <strong style="color:#166534">
+            Teknisi yang Ditugaskan
+        </strong>
+
+        <p style="margin:5px 0 12px;color:#64748b;font-size:13px">
+            Berikut teknisi yang dipilih pengelola untuk menangani pengaduan Anda.
+        </p>
+
+        @foreach ($c->technicians as $technician)
+            <div style="padding:10px 0;border-top:1px solid #dcfce7">
+
+                <strong>{{ $technician->name }}</strong>
+
+                <p style="margin-top:4px;font-size:13px">
+                    Spesialisasi: {{ $technician->specialization }}
+                </p>
+
+                <p style="font-size:13px">
+                    Telepon:
+                    <a href="tel:{{ $technician->phone }}">
+                        {{ $technician->phone }}
+                    </a>
+                </p>
+
+                @if ($technician->pivot->assigned_at)
+                    <small style="color:#64748b">
+                        Ditugaskan:
+                        {{ \Carbon\Carbon::parse($technician->pivot->assigned_at)->translatedFormat('d M Y, H:i') }}
+                    </small>
+                @endif
+
+                @if ($technician->pivot->notes)
+                    <p style="margin-top:5px;font-size:13px">
+                        Catatan: {{ $technician->pivot->notes }}
+                    </p>
+                @endif
+
+            </div>
+        @endforeach
+    </div>
+@endif
+
                         {{-- CARD CATATAN ADMIN (HANYA TAMPIL JIKA ADMIN MEMBERIKAN CATATAN) --}}
                         @if ($c->admin_note)
                             <div class="detail-callout callout-admin-note">

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pengumuman Admin | ALIVARE</title>
+    <title>Buat Pengumuman | ALIVARE</title>
 
     <style>
         :root {
@@ -165,122 +165,79 @@
 
         .footer { padding-top: 16px; color: var(--slate-500); font-size: 12px; text-align: center; border-top: 1px solid var(--slate-200); margin-top: 32px; }
 
-        /* ====== MODAL KONFIRMASI HAPUS & ANIMASI ====== */
+        /* ====== MODAL DELETE: DISELARASKAN DENGAN MANAJEMEN TEKNISI ====== */
         .delete-modal {
             position: fixed;
             inset: 0;
-            z-index: 200;
-            background: rgba(15, 23, 42, 0.55);
-            backdrop-filter: blur(5px);
-            -webkit-backdrop-filter: blur(5px);
-            padding: 20px;
+            z-index: 9999;
             display: flex;
             align-items: center;
             justify-content: center;
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
-            transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.28s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        .delete-modal.active {
-            opacity: 1;
-            visibility: visible;
-            pointer-events: auto;
-        }
+        .delete-modal.active { opacity: 1; visibility: visible; pointer-events: auto; }
 
         .delete-modal-content {
-            background: var(--card-bg);
             width: 100%;
-            max-width: 440px;
-            padding: 28px;
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-modal);
-            text-align: center;
+            max-width: 420px;
+            max-height: 92vh;
+            overflow: auto;
+            background: #ffffff;
             border: 1px solid var(--slate-200);
+            border-radius: 18px;
+            box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.22);
+            padding: 28px;
+            text-align: center;
+            opacity: 0;
             transform: scale(0.88) translateY(16px);
-            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform, opacity;
         }
 
-        .delete-modal.active .delete-modal-content {
-            transform: scale(1) translateY(0);
-        }
+        .delete-modal.active .delete-modal-content { opacity: 1; transform: scale(1) translateY(0); }
 
-        .delete-icon-wrapper {
-            width: 56px;
-            height: 56px;
-            background: var(--danger-bg);
-            color: var(--danger);
+        .delete-icon-circle {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 16px;
             border-radius: 50%;
+            background: #fef2f2; /* Sama dengan --red-soft pada Manajemen Teknisi */
+            border: 1.5px solid #fecaca; /* Sama dengan --red-border pada Manajemen Teknisi */
+            color: #dc2626; /* Sama dengan --red pada Manajemen Teknisi */
             display: grid;
             place-items: center;
-            margin: 0 auto 16px;
+            will-change: transform, opacity;
         }
 
-        .delete-modal.active .delete-icon-wrapper {
-            animation: iconPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.08s both;
-        }
+        .delete-icon-circle svg { width: 26px; height: 26px; overflow: visible; transform-origin: center; will-change: transform, opacity; }
+        .delete-icon-circle .trash-lid { transform-box: fill-box; transform-origin: 15% 85%; will-change: transform; }
+        .delete-icon-circle .trash-bin { transform-box: fill-box; transform-origin: 50% 25%; will-change: transform; }
+        .delete-icon-circle.is-animating { animation: techDeleteBadgePop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.06s both; }
+        .delete-icon-circle.is-animating svg { animation: techDeleteSvgPop 0.48s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.1s both; }
+        .delete-icon-circle.is-animating .trash-lid { animation: techDeleteLidSwing 0.90s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both; }
+        .delete-icon-circle.is-animating .trash-bin { animation: techDeleteBinSway 0.90s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both; }
 
-        @keyframes iconPop {
-            0% {
-                transform: scale(0.4) rotate(-10deg);
-                opacity: 0;
-            }
-            100% {
-                transform: scale(1) rotate(0deg);
-                opacity: 1;
-            }
-        }
+        @keyframes techDeleteBadgePop { 0% { transform: scale(0.35) rotate(-12deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+        @keyframes techDeleteSvgPop { 0% { transform: scale(0.5) rotate(-10deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+        @keyframes techDeleteLidSwing { 0% { transform: translateY(0) rotate(0); } 40% { transform: translateY(-3.5px) rotate(-18deg); } 75% { transform: translateY(-0.5px) rotate(4deg); } 100% { transform: translateY(0) rotate(0); } }
+        @keyframes techDeleteBinSway { 0% { transform: rotate(0); } 40% { transform: rotate(5deg); } 75% { transform: rotate(-3deg); } 100% { transform: rotate(0); } }
 
-        .delete-icon-wrapper svg {
-            width: 28px;
-            height: 28px;
-        }
-
-        .delete-modal-title {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--navy);
-            margin-bottom: 8px;
-        }
-
-        .delete-modal-desc {
-            font-size: 13px;
-            color: var(--slate-500);
-            line-height: 1.5;
-            margin-bottom: 24px;
-        }
-
-        .delete-modal-actions {
-            display: flex;
-            gap: 12px;
-            justify-content: center;
-        }
-
-        .delete-modal-actions .btn {
-            flex: 1;
-        }
-
-        .btn-cancel {
-            background: #ffffff;
-            color: var(--slate-800);
-            border: 1px solid var(--slate-200);
-        }
-
-        .btn-cancel:hover {
-            background: var(--slate-100);
-        }
-
-        .btn-confirm-delete {
-            background: var(--danger);
-            color: #ffffff;
-            border: 1px solid var(--danger);
-        }
-
-        .btn-confirm-delete:hover {
-            background: var(--danger-hover);
-            border-color: var(--danger-hover);
-        }
+        .delete-modal-title { font-size: 18px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+        .delete-modal-desc { font-size: 13px; color: var(--slate-500); line-height: 1.5; margin-bottom: 24px; }
+        .delete-modal-actions { display: flex; gap: 12px; justify-content: center; }
+        .delete-modal-actions .btn { flex: 1; }
+        .btn-cancel { background: #ffffff; color: var(--slate-800); border: 1px solid var(--slate-200); }
+        .btn-cancel:hover { background: var(--slate-100); }
+        .btn-confirm-delete { background: var(--danger); color: #ffffff; border: 1px solid var(--danger); }
+        .btn-confirm-delete:hover { background: var(--danger-hover); border-color: var(--danger-hover); }
 
         @media (max-width: 768px) {
             .app { flex-direction: column; }
@@ -296,82 +253,8 @@
 <body>
 <div class="app">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-        <div class="brand">
-            <img src="{{ asset('images/alivare-logo.png') }}" alt="Logo Alivare">
-        </div>
-
-        <div class="menu-label">MENU UTAMA</div>
-        <a href="{{ route('dashboard.admin') }}" class="menu-item">
-            <span class="menu-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-            </span>
-            <span>Dashboard</span>
-        </a>
-
-        <div class="menu-label">MONITORING</div>
-        <a href="{{ route('admin.users') }}" class="menu-item">
-            <span class="menu-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            </span>
-            <span>Ringkasan Pengguna</span>
-        </a>
-
-        <a href="{{ route('admin.monitoring') }}" class="menu-item">
-            <span class="menu-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V7l9-4 9 4v14"/><path d="M7 21v-4h4v4M7 9h2m6 0h2m-10 4h2m6 0h2"/></svg>
-            </span>
-            <span>Monitoring Data</span>
-        </a>
-
-       <a href="{{ route('admin.announcements') }}"
-           class="menu-item {{ request()->routeIs('admin.announcements*') ? 'active' : '' }}">
-            <span class="menu-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 11v2a1 1 0 0 0 1 1h2l11 5V5L6 10H4a1 1 0 0 0-1 1z"/>
-                    <path d="M6 14l2 6h4l-3-7"/>
-                    <path d="M20 9a4 4 0 0 1 0 6"/>
-                </svg>
-            </span>
-            <span>Pengumuman</span>
-        </a>
-
-        <a href="{{ route('admin.reimbursements.index') }}"
-   class="menu-item {{ request()->routeIs('admin.reimbursements.*') ? 'active' : '' }}">
-    <span class="menu-icon">
-        <svg viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2"
-             stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="16" rx="2"/>
-            <path d="M7 9h10M7 13h6M7 17h4"/>
-        </svg>
-    </span>
-    <span>Reimbursement</span>
-</a>
-
-{{-- MENU PENGADUAN ADMIN --}}
-<a href="{{ route('admin.complaints.index') }}"
-   class="menu-item {{ request()->routeIs('admin.complaints.*') ? 'active' : '' }}">
-
-    {{-- Ikon Pengaduan --}}
-    <span class="menu-icon">
-        <svg viewBox="0 0 24 24"
-             fill="none"
-             stroke="currentColor"
-             stroke-width="2"
-             stroke-linecap="round"
-             stroke-linejoin="round">
-            <path d="M21 15a4 4 0 0 1-4 4H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/>
-            <path d="M8 10h8M8 14h5"/>
-        </svg>
-    </span>
-
-    {{-- Nama Menu --}}
-    <span>Pengaduan</span>
-</a>
-
-    </aside>
+<!-- SIDEBAR -->
+    @include('components.admin-sidebar')
 
     <!-- MAIN -->
     <main class="main">
@@ -419,7 +302,7 @@
         <section class="content">
             <header class="header">
                 <div>
-                    <h1>Pengumuman</h1>
+                    <h1>Buat Pengumuman</h1>
                     <p class="subtitle">Kelola informasi dan pengumuman untuk pengguna ALIVARE.</p>
                 </div>
             </header>
@@ -504,21 +387,24 @@
     </main>
 </div>
 
-<!-- MODAL KONFIRMASI HAPUS PENGUMUMAN BERANIMASI -->
-<div class="delete-modal" id="deleteConfirmModal" aria-hidden="true" role="dialog">
-    <div class="delete-modal-content">
-        <div class="delete-icon-wrapper">
+<!-- MODAL KONFIRMASI HAPUS PENGUMUMAN: DESAIN MENGIKUTI MANAJEMEN TEKNISI -->
+<div class="delete-modal" id="deleteConfirmModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="deleteAnnouncementTitle">
+    <div class="delete-modal-content" onclick="event.stopPropagation()">
+        <div class="delete-icon-circle" id="deleteAnnouncementIconStage" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 6h18"/>
-                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                <line x1="10" y1="11" x2="10" y2="17"/>
-                <line x1="14" y1="11" x2="14" y2="17"/>
+                <g class="trash-lid">
+                    <polyline points="3 6 5 6 21 6" />
+                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                </g>
+                <g class="trash-bin">
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                    <line x1="10" y1="11" x2="10" y2="17" />
+                    <line x1="14" y1="11" x2="14" y2="17" />
+                </g>
             </svg>
         </div>
-        <h3 class="delete-modal-title">Hapus Pengumuman?</h3>
-        <p class="delete-modal-desc">
-            Apakah Anda yakin ingin menghapus pengumuman ini? Data yang sudah dihapus tidak dapat dikembalikan.
-        </p>
+        <h3 class="delete-modal-title" id="deleteAnnouncementTitle">Hapus Pengumuman?</h3>
+        <p class="delete-modal-desc">Apakah Anda yakin ingin menghapus pengumuman ini? Data yang sudah dihapus tidak dapat dikembalikan.</p>
 
         <form id="deleteAnnouncementForm" method="POST" action="">
             @csrf
@@ -551,30 +437,45 @@ if (accBtn && accDrop) {
 // Custom Delete Modal Logic & Animation Control
 const deleteModal = document.getElementById('deleteConfirmModal');
 const deleteForm = document.getElementById('deleteAnnouncementForm');
+const deleteIconStage = document.getElementById('deleteAnnouncementIconStage');
+let deleteIconCleanupTimer = null;
 
 function openDeleteModal(actionUrl) {
     if (!deleteModal || !deleteForm) return;
     deleteForm.action = actionUrl;
+    clearTimeout(deleteIconCleanupTimer);
     deleteModal.classList.add('active');
     deleteModal.setAttribute('aria-hidden', 'false');
+
+    // Putar ulang animasi badge, SVG, tutup, dan badan setiap kali modal dibuka.
+    if (deleteIconStage) {
+        deleteIconStage.classList.remove('is-animating');
+        void deleteIconStage.offsetWidth;
+        requestAnimationFrame(function () {
+            deleteIconStage.classList.add('is-animating');
+        });
+        deleteIconCleanupTimer = setTimeout(function () {
+            deleteIconStage.classList.remove('is-animating');
+        }, 1250);
+    }
 }
 
 function closeDeleteModal() {
     if (!deleteModal) return;
     deleteModal.classList.remove('active');
     deleteModal.setAttribute('aria-hidden', 'true');
+    if (deleteIconStage) deleteIconStage.classList.remove('is-animating');
+    clearTimeout(deleteIconCleanupTimer);
 }
 
-// Tutup modal jika mengklik area backdrop di luar modal content
+// Tutup modal jika mengklik area backdrop di luar modal content.
 if (deleteModal) {
     deleteModal.addEventListener('click', function (e) {
-        if (e.target === deleteModal) {
-            closeDeleteModal();
-        }
+        if (e.target === deleteModal) closeDeleteModal();
     });
 }
 
-// Tutup modal dengan tombol Escape
+// Tutup modal dengan tombol Escape.
 document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && deleteModal && deleteModal.classList.contains('active')) {
         closeDeleteModal();
