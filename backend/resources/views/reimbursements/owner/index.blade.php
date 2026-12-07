@@ -1419,7 +1419,7 @@
             <h3 id="payModalTitle">Konfirmasi Pembayaran Reimbursement</h3>
             <button type="button" class="modal-close" onclick="closeModal('payConfirmModal')" aria-label="Tutup">&times;</button>
         </div>
-        <form method="POST" action="" id="payConfirmForm">
+       <form method="POST" action="" id="payConfirmForm" enctype="multipart/form-data">
             @csrf
             @method('PUT')
             <div class="modal-body">
@@ -1433,10 +1433,28 @@
                     <div class="summary-row"><span>Nominal Transfer</span><strong id="payAmount" style="color: var(--success); font-size: 14.5px;">-</strong></div>
                     <div class="summary-row"><span>Keterangan</span><strong id="payDescription" style="max-width: 240px;">-</strong></div>
                 </div>
+                <div class="field" style="margin-top: 18px;">
+    <label for="payment_proof" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--navy);">
+        Bukti Transfer <span style="color: var(--danger);">*</span>
+    </label>
+
+    <input
+        type="file"
+        name="payment_proof"
+        id="payment_proof"
+        accept=".jpg,.jpeg,.png,.webp"
+        required
+        style="width: 100%; padding: 11px; border: 1px solid var(--slate-300); border-radius: 8px; background: white; font-size: 12px;"
+    >
+
+    <small style="display: block; margin-top: 7px; color: var(--slate-500); font-size: 11.5px;">
+        Unggah bukti transfer dalam format JPG, PNG, JPEG, atau WEBP. Maksimal 5 MB.
+    </small>
+</div>
             </div>
             <div class="modal-foot">
                 <button type="button" class="btn btn-secondary" onclick="closeModal('payConfirmModal')">Batal</button>
-                <button type="submit" class="btn btn-pay">Ya, Tandai Sudah Dibayar</button>
+                <button type="submit" class="btn btn-pay">Konfirmasi Pembayaran</button>
             </div>
         </form>
     </div>

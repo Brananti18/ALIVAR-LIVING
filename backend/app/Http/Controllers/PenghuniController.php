@@ -157,27 +157,62 @@ public function pengaduan()
     return view('penghuni.pengaduan', compact('tenant', 'complaints'));
 }
 
-    public function storePengaduan(Request $request)
-    {
-        $tenant = $this->tenant();
-        abort_unless($tenant && $tenant->status === 'aktif', 403);
+   
+public function storePengaduan(Request $request)
+{
+    $tenant = $this->tenant();
 
-        $data = $request->validate([
-            'title'       => 'required|string|max:255',
-            'category'    => 'required|in:listrik,air,ac,furnitur,lainnya',
-            'description' => 'required|string|max:2000',
-        ]);
+    abort_unless($tenant && $tenant->status === 'aktif', 403);
 
-        Complaint::create($data + ['tenant_id' => $tenant->id, 'room_id' => $tenant->room_id]);
+    $data = $request->validate([
+        'title'       => 'required|string|max:255',
+        'category'    => 'required|in:listrik,air,ac,furnitur,lainnya',
+        'description' => 'required|string|max:2000',
+        'photo'       => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+    ], [
+        'photo.image' => 'Foto bukti kerusakan harus berupa gambar.',
+        'photo.mimes' => 'Format foto harus JPG, JPEG, PNG, atau WEBP.',
+        'photo.max'   => 'Ukuran foto maksimal 5 MB.',
+    ]);
 
-        return back()->with('success', 'Pengaduan terkirim ke pengelola.');
+    // Simpan foto bukti kerusakan
+    $photoPath = null;
+
+    if ($request->hasFile('photo')) {
+        $photoPath = $request->file('photo')->store(
+            'complaints',
+            'public'
+        );
     }
 
-    public function pengumuman()
-    {
-        $tenant = $this->tenant();
-        $announcements = Announcement::with('creator')->latest()->paginate(10);
+    Complaint::create([
+        'tenant_id'   => $tenant->id,
+        'room_id'     => $tenant->room_id,
+        'title'       => $data['title'],
+        'category'    => $data['category'],
+        'description' => $data['description'],
+        'photo_path'  => $photoPath,
+    ]);
 
-        return view('penghuni.pengumuman', compact('tenant', 'announcements'));
-    }
+    return back()->with(
+        'success',
+        'Pengaduan beserta foto bukti kerusakan berhasil dikirim ke pengelola.'
+    );
+}
+
+
+    
+public function pengumuman()
+{
+    $tenant = $this->tenant();
+
+    $announcements = Announcement::with('creator')
+        ->latest()
+        ->paginate(10);
+
+    return view('penghuni.pengumuman', compact(
+        'tenant',
+        'announcements'
+    ));
+}
 }

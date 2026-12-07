@@ -1064,6 +1064,150 @@
                 flex-wrap: wrap;
             }
         }
+
+
+        /* ===== POPUP KONFIRMASI PERSETUJUAN ADMIN ===== */
+        .approval-confirm-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(15, 23, 42, .58);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity .24s ease, visibility .24s ease;
+        }
+        .approval-confirm-overlay.is-open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+        .approval-confirm-card {
+            width: 100%;
+            max-width: 400px;
+            padding: 22px 20px 20px;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, .24);
+            text-align: center;
+            transform: translateY(14px) scale(.94);
+            opacity: 0;
+            transition: transform .28s cubic-bezier(.16, 1, .3, 1), opacity .22s ease;
+        }
+        .approval-confirm-overlay.is-open .approval-confirm-card {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+        .approval-confirm-overlay.is-closing {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .approval-confirm-overlay.is-closing .approval-confirm-card {
+            transform: translateY(10px) scale(.95);
+            opacity: 0;
+        }
+        .approval-confirm-icon {
+            width: 46px;
+            height: 46px;
+            margin: 0 auto 12px;
+            display: grid;
+            place-items: center;
+            border: 1px solid #bfdbfe;
+            border-radius: 50%;
+            background: #eff6ff;
+            color: #2563eb;
+        }
+        .approval-confirm-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+        /* Animasi ikon dijalankan setiap popup dibuka */
+        .approval-confirm-icon.is-animating {
+            animation: approvalIconPop .55s cubic-bezier(.16, 1, .3, 1) both;
+        }
+        .approval-confirm-icon.is-animating svg rect {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: approvalCheckBox .42s ease both;
+        }
+        .approval-confirm-icon.is-animating svg path {
+            stroke-dasharray: 22;
+            stroke-dashoffset: 22;
+            animation: approvalCheckStroke .48s ease .24s forwards;
+        }
+        .approval-confirm-title {
+            margin: 0 0 8px;
+            color: #0f172a;
+            font-size: 16px;
+            font-weight: 750;
+        }
+        .approval-confirm-message {
+            max-width: 315px;
+            margin: 0 auto 18px;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+        .approval-confirm-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .approval-confirm-actions button {
+            min-height: 38px;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 650;
+            cursor: pointer;
+            transition: transform .15s ease, background .15s ease, box-shadow .15s ease;
+        }
+        .approval-confirm-back {
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: #334155;
+        }
+        .approval-confirm-back:hover { background: #f8fafc; }
+        .approval-confirm-yes {
+            border: 1px solid #15803d;
+            background: #15803d;
+            color: #fff;
+            box-shadow: 0 2px 5px rgba(22, 163, 74, .2);
+        }
+        .approval-confirm-yes:hover {
+            background: #166534;
+            transform: translateY(-1px);
+        }
+        .approval-confirm-actions button:disabled {
+            cursor: wait;
+            opacity: .65;
+        }
+        @keyframes approvalIconPop {
+            0% { opacity: 0; transform: scale(.55) rotate(-12deg); }
+            70% { opacity: 1; transform: scale(1.12) rotate(3deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0); }
+        }
+        @keyframes approvalCheckBox {
+            0% { opacity: 0; transform: scale(.65) rotate(-8deg); }
+            70% { opacity: 1; transform: scale(1.12) rotate(2deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0); }
+        }
+        @keyframes approvalCheckStroke {
+            0% { stroke-dashoffset: 22; }
+            100% { stroke-dashoffset: 0; }
+        }
+        @media (max-width: 480px) {
+            .approval-confirm-card { padding: 20px 16px 16px; }
+            .approval-confirm-actions { grid-template-columns: 1fr; }
+        }
+
     </style>
 </head>
 
@@ -1410,8 +1554,7 @@
                                                         type="submit"
                                                         name="decision"
                                                         value="disetujui"
-                                                        class="btn btn-approve"
-                                                        onclick="return confirm('Setujui pembayaran ini?')">
+                                                        class="btn btn-approve">
                                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                                                             <polyline points="20 6 9 17 4 12"/>
                                                         </svg>
@@ -1546,6 +1689,26 @@
     </div>
 </div>
 
+<!-- POPUP KONFIRMASI PERSETUJUAN ADMIN -->
+<div class="approval-confirm-overlay" id="approvalConfirmModal" aria-hidden="true">
+    <div class="approval-confirm-card" role="dialog" aria-modal="true" aria-labelledby="approvalConfirmTitle">
+        <div class="approval-confirm-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+                <path d="m7.5 12.5 3 3 6-7"></path>
+            </svg>
+        </div>
+        <h3 class="approval-confirm-title" id="approvalConfirmTitle">Konfirmasi Persetujuan</h3>
+        <p class="approval-confirm-message">
+            Pastikan bukti transfer dan nominal pembayaran sudah sesuai. Apakah Anda yakin ingin menyetujui pembayaran ini?
+        </p>
+        <div class="approval-confirm-actions">
+            <button type="button" class="approval-confirm-back" id="approvalConfirmBack">Periksa Kembali</button>
+            <button type="button" class="approval-confirm-yes" id="approvalConfirmYes">Ya, Setujui Pembayaran</button>
+        </div>
+    </div>
+</div>
+
 <script>
     function openPaymentProof(imageUrl, titleText) {
         const modal = document.getElementById('paymentProofModal');
@@ -1623,6 +1786,109 @@
             }
         });
     }
+
+
+    // POPUP CUSTOM KONFIRMASI PERSETUJUAN PEMBAYARAN
+    (function () {
+        const modal = document.getElementById('approvalConfirmModal');
+        const backButton = document.getElementById('approvalConfirmBack');
+        const yesButton = document.getElementById('approvalConfirmYes');
+        let pendingForm = null;
+        let pendingSubmitter = null;
+        let allowApprovalSubmit = false;
+        let closeTimer = null;
+
+        if (!modal || !backButton || !yesButton) return;
+
+        function openApprovalConfirm(form, submitter) {
+            pendingForm = form;
+            pendingSubmitter = submitter;
+            modal.classList.remove('is-closing');
+
+            // Ulangi animasi ikon setiap kali popup dibuka.
+            const icon = modal.querySelector('.approval-confirm-icon');
+            if (icon) {
+                icon.classList.remove('is-animating');
+                void icon.offsetWidth;
+                icon.classList.add('is-animating');
+            }
+
+            modal.classList.add('is-open');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeApprovalConfirm() {
+            if (!modal.classList.contains('is-open')) return;
+            modal.classList.add('is-closing');
+            modal.classList.remove('is-open');
+            modal.setAttribute('aria-hidden', 'true');
+            const icon = modal.querySelector('.approval-confirm-icon');
+            if (icon) icon.classList.remove('is-animating');
+            window.clearTimeout(closeTimer);
+            closeTimer = window.setTimeout(function () {
+                modal.classList.remove('is-closing');
+                document.body.style.overflow = '';
+            }, 250);
+            pendingForm = null;
+            pendingSubmitter = null;
+            yesButton.disabled = false;
+            yesButton.textContent = 'Ya, Setujui Pembayaran';
+        }
+
+        document.addEventListener('submit', function (event) {
+            const form = event.target;
+            if (!form.matches('.verify-form')) return;
+
+            if (allowApprovalSubmit) {
+                allowApprovalSubmit = false;
+                return;
+            }
+
+            const submitter = event.submitter;
+            if (!submitter || submitter.name !== 'decision' || submitter.value !== 'disetujui') return;
+
+            event.preventDefault();
+            openApprovalConfirm(form, submitter);
+        }, true);
+
+        backButton.addEventListener('click', closeApprovalConfirm);
+
+        yesButton.addEventListener('click', function () {
+            if (!pendingForm || !pendingSubmitter) return;
+
+            yesButton.disabled = true;
+            yesButton.textContent = 'Memproses...';
+            allowApprovalSubmit = true;
+
+            // Tutup popup lalu kirim form dengan tombol Setujui sebagai submitter,
+            // sehingga field decision=disetujui tetap terkirim ke Laravel.
+            modal.classList.add('is-closing');
+            modal.classList.remove('is-open');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+
+            const formToSubmit = pendingForm;
+            const buttonToSubmit = pendingSubmitter;
+            pendingForm = null;
+            pendingSubmitter = null;
+
+            window.setTimeout(function () {
+                formToSubmit.requestSubmit(buttonToSubmit);
+            }, 180);
+        });
+
+        modal.addEventListener('click', function (event) {
+            if (event.target === modal) closeApprovalConfirm();
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+                closeApprovalConfirm();
+            }
+        });
+    })();
+
 </script>
 
 </body>

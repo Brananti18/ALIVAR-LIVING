@@ -19,17 +19,22 @@ class BillController extends Controller
 }
 
     // Menampilkan daftar tagihan.
-    public function index()
-    {
-        $bills = Bill::where('user_id', auth()->id())
-            ->with('tenant')
-            ->latest()
-            ->get();
+   public function index()
+{
+    $bills = Bill::where('user_id', auth()->id())
+        ->with([
+            'tenant',
+            'payments' => function ($query) {
+                $query->latest();
+            },
+        ])
+        ->latest()
+        ->get();
 
-        $tenants = $this->ownerTenants()->get();
+    $tenants = $this->ownerTenants()->get();
 
-        return view('dashboard.tagihan', compact('bills', 'tenants'));
-    }
+    return view('dashboard.tagihan', compact('bills', 'tenants'));
+}
 
     // Menyimpan tagihan baru.
     public function store(Request $request)
@@ -79,17 +84,25 @@ class BillController extends Controller
             ->with('success', 'Tagihan berhasil diperbarui.');
     }
 
-    // Menghapus tagihan.
-    public function destroy(Bill $bill)
-    {
-        $this->authorizeBill($bill);
+   
+// Menghapus tagihan.
+public function destroy(Bill $bill)
+{
+    $this->authorizeBill($bill);
 
-        $bill->delete();
-
+    // Periksa apakah tagihan memiliki riwayat pembayaran.
+    if ($bill->payments()->exists()) {
         return redirect()
             ->route('dashboard.tagihan')
-            ->with('success', 'Tagihan berhasil dihapus.');
+            ->with('error', 'Tagihan tidak dapat dihapus karena sudah memiliki riwayat pembayaran.');
     }
+
+    $bill->delete();
+
+    return redirect()
+        ->route('dashboard.tagihan')
+        ->with('success', 'Tagihan berhasil dihapus.');
+}
 
     private function authorizeBill(Bill $bill): void
     {

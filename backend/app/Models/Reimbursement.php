@@ -10,23 +10,24 @@ class Reimbursement extends Model
 {
     use SoftDeletes;
 
-    protected $fillable = [
-        'admin_id',
-        'category',
-        'amount',
-        'description',
-        'receipt_path',
-        'approval_status',
-        'rejection_reason',
-        'approved_at',
-        'payment_status',
-        'paid_by',
-        'paid_at',
-        'completion_status',
-        'completed_at',
-        'deleted_reason',
-        'deleted_by',
-    ];
+   protected $fillable = [
+    'admin_id',
+    'category',
+    'amount',
+    'description',
+    'receipt_path',
+    'approval_status',
+    'rejection_reason',
+    'approved_at',
+    'payment_status',
+    'paid_by',
+    'paid_at',
+    'payment_proof_path',
+    'completion_status',
+    'completed_at',
+    'deleted_reason',
+    'deleted_by',
+];
 
     protected function casts(): array
     {

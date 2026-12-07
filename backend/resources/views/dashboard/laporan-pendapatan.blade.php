@@ -452,75 +452,59 @@
                 <span>Riwayat Transaksi Masuk & Keluar</span>
             </div>
 
-            @php $trxList = $transactions ?? $recentTransactions ?? $bills ?? collect(); @endphp
+           
+<div class="table-wrapper">
+    <table class="table-clean">
+        <thead>
+            <tr>
+                <th>Tanggal</th>
+                <th>Keterangan / Penyewa</th>
+                <th>Kategori</th>
+                <th style="text-align: right;">Nominal</th>
+                <th>Status</th>
+            </tr>
+        </thead>
 
-            <div class="table-wrapper">
-                <table class="table-clean">
-                    <thead>
-                        <tr>
-                            <th>Tanggal</th>
-                            <th>Keterangan / Penyewa</th>
-                            <th>Kategori</th>
-                            <th style="text-align: right;">Nominal</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if(count($trxList) > 0)
-                            @foreach($trxList as $trx)
-                                @php
-                                    $trxStatus = strtolower($trx->status ?? '');
-                                    $isPaid = in_array($trxStatus, ['lunas', 'paid', 'sudah dibayar', 'dibayar', 'success']);
-                                    $amount = $trx->amount ?? $trx->nominal ?? $trx->price ?? 0;
-                                @endphp
-                                <tr>
-                                    <td>
-                                        {{ isset($trx->created_at) ? \Carbon\Carbon::parse($trx->created_at)->isoFormat('D MMM YYYY') : (isset($trx->date) ? \Carbon\Carbon::parse($trx->date)->isoFormat('D MMM YYYY') : '-') }}
-                                    </td>
-                                    <td style="font-weight: 600; color: var(--navy);">
-                                        {{ $trx->tenant->name ?? ($trx->description ?? ($trx->title ?? 'Pembayaran Sewa')) }}
-                                    </td>
-                                    <td>
-                                        {{ $trx->category ?? ($trx->type ?? 'Sewa Kamar') }}
-                                    </td>
-                                    <td style="text-align: right; font-weight: 700; color: var(--navy);">
-                                        Rp {{ number_format($amount, 0, ',', '.') }}
-                                    </td>
-                                    <td>
-                                        @if($isPaid)
-                                            <span class="badge-status paid">
-                                                <span class="badge-dot"></span>
-                                                <span>Lunas</span>
-                                            </span>
-                                        @else
-                                            <span class="badge-status unpaid">
-                                                <span class="badge-dot"></span>
-                                                <span>Belum Lunas</span>
-                                            </span>
-                                        @endif
-                                    </td>
-                                </tr>
-                            @endforeach
-                        @else
-                            <tr>
-                                <td colspan="5" style="text-align: center; padding: 36px; color: var(--slate-500);">
-                                    <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
-                                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                                            <circle cx="12" cy="12" r="10"/>
-                                            <line x1="12" y1="8" x2="12" y2="12"/>
-                                            <line x1="12" y1="16" x2="12.01" y2="16"/>
-                                        </svg>
-                                        <span style="font-size: 13px;">Belum ada riwayat transaksi tercatat untuk periode ini.</span>
-                                    </div>
-                                </td>
-                            </tr>
-                        @endif
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </main>
+        <tbody>
+            @forelse($transactions as $trx)
+                <tr>
+                    <td>
+                        {{ $trx->verified_at
+                            ? $trx->verified_at->isoFormat('D MMM YYYY')
+                            : '-' }}
+                    </td>
+
+                    <td style="font-weight: 600; color: var(--navy);">
+                        {{ $trx->bill?->tenant?->name ?? 'Penyewa' }}
+                    </td>
+
+                    <td>
+                        {{ $trx->bill?->title ?? 'Pembayaran Tagihan' }}
+                    </td>
+
+                    <td style="text-align: right; font-weight: 700; color: var(--navy);">
+                        Rp {{ number_format($trx->amount, 0, ',', '.') }}
+                    </td>
+
+                    <td>
+                        <span class="badge-status paid">
+                            <span class="badge-dot"></span>
+                            <span>Lunas</span>
+                        </span>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="5"
+                        style="text-align: center; padding: 36px; color: var(--slate-500);">
+                        Belum ada riwayat transaksi tercatat untuk periode ini.
+                    </td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>
 </div>
+
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {

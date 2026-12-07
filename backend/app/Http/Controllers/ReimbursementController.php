@@ -69,49 +69,81 @@ class ReimbursementController extends Controller
         return back()->with('success', 'Keputusan reimbursement berhasil disimpan.');
     }
 
-    // Pemilik menandai reimbursement sudah dibayar
-    public function markPaid(Reimbursement $reimbursement)
-    {
-        if ($reimbursement->approval_status !== 'Disetujui') {
-            return back()->with('error', 'Hanya pengajuan yang disetujui yang dapat dibayar.');
-        }
+    
+// Pemilik mengonfirmasi pembayaran dan mengunggah bukti transfer
+public function markPaid(Request $request, Reimbursement $reimbursement)
+{
+    $validated = $request->validate([
+        'payment_proof' => [
+            'required',
+            'image',
+            'mimes:jpg,jpeg,png,webp',
+            'max:5120',
+        ],
+    ], [
+        'payment_proof.required' => 'Bukti transfer wajib diunggah.',
+        'payment_proof.image' => 'File harus berupa gambar.',
+        'payment_proof.mimes' => 'Format bukti transfer harus JPG, JPEG, PNG, atau WEBP.',
+        'payment_proof.max' => 'Ukuran bukti transfer maksimal 5 MB.',
+    ]);
 
-        if ($reimbursement->payment_status === 'Sudah Dibayar') {
-            return back()->with('error', 'Reimbursement ini sudah ditandai dibayar.');
-        }
-
-        $reimbursement->update([
-            'payment_status' => 'Sudah Dibayar',
-            'paid_by' => request()->user()->id,
-            'paid_at' => now(),
-        ]);
-
-        return back()->with('success', 'Status pembayaran berhasil diperbarui.');
+    if ($reimbursement->approval_status !== 'Disetujui') {
+        return back()->with('error', 'Hanya pengajuan yang disetujui yang dapat dibayar.');
     }
 
-    // Admin mengonfirmasi apakah dana sudah diterima
-    public function complete(Request $request, Reimbursement $reimbursement)
-    {
-        $validated = $request->validate([
-            'completion_status' => [
-                'required',
-                Rule::in(['Selesai', 'Belum Selesai']),
-            ],
-        ]);
-
-        if ($reimbursement->payment_status !== 'Sudah Dibayar') {
-            return back()->with('error', 'Pemilik belum menandai reimbursement sudah dibayar.');
-        }
-
-        $reimbursement->update([
-            'completion_status' => $validated['completion_status'],
-            'completed_at' => $validated['completion_status'] === 'Selesai'
-                ? now()
-                : null,
-        ]);
-
-        return back()->with('success', 'Status penyelesaian berhasil diperbarui.');
+    if ($reimbursement->payment_status === 'Sudah Dibayar') {
+        return back()->with('error', 'Reimbursement ini sudah dikonfirmasi pembayarannya.');
     }
+
+    $path = $request->file('payment_proof')
+        ->store('reimbursements/payment-proofs', 'public');
+
+    $reimbursement->update([
+        'payment_status' => 'Sudah Dibayar',
+        'paid_by' => $request->user()->id,
+        'paid_at' => now(),
+        'payment_proof_path' => $path,
+    ]);
+
+    return back()->with('success', 'Konfirmasi pembayaran dan bukti transfer berhasil disimpan.');
+}
+
+  
+// Admin mengonfirmasi apakah dana sudah diterima
+public function complete(Request $request, Reimbursement $reimbursement)
+{
+    $validated = $request->validate([
+        'completion_status' => [
+            'required',
+            Rule::in(['Selesai', 'Belum Selesai']),
+        ],
+    ]);
+
+    // Pastikan pengajuan sudah disetujui
+    if ($reimbursement->approval_status !== 'Disetujui') {
+        return back()->with('error', 'Pengajuan reimbursement belum disetujui.');
+    }
+
+    // Pastikan pembayaran sudah dikonfirmasi Pemilik
+    if ($reimbursement->payment_status !== 'Sudah Dibayar') {
+        return back()->with('error', 'Pemilik belum mengonfirmasi pembayaran.');
+    }
+
+    // Pastikan bukti transfer tersedia
+    if (empty($reimbursement->payment_proof_path)) {
+        return back()->with('error', 'Bukti transfer belum tersedia.');
+    }
+
+    $reimbursement->update([
+        'completion_status' => $validated['completion_status'],
+        'completed_at' => $validated['completion_status'] === 'Selesai'
+            ? now()
+            : null,
+    ]);
+
+    return back()->with('success', 'Status penyelesaian berhasil diperbarui.');
+}
+
 
     // Admin menghapus reimbursement menggunakan soft delete
     public function destroy(Request $request, Reimbursement $reimbursement)

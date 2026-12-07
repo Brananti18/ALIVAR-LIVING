@@ -1957,6 +1957,9 @@
                                 $adminName = $item->admin->name ?? '-';
                                 $formattedAmount = 'Rp ' . number_format((float)$item->amount, 0, ',', '.');
                                 $receiptUrl = asset('storage/' . $item->receipt_path);
+                                $paymentProofUrl = $item->payment_proof_path
+    ? asset('storage/' . $item->payment_proof_path)
+    : '';
                                 $approvalBadgeClass = $item->approval_status === 'Menunggu'
                                     ? 'badge-pending'
                                     : ($item->approval_status === 'Disetujui' ? 'badge-approved' : 'badge-rejected');
@@ -1999,8 +2002,9 @@
                                         data-payment="{{ $item->payment_status }}"
                                         data-completion="{{ $item->completion_status }}"
                                         data-rejection="{{ $item->rejection_reason ?? '' }}"
-                                        data-receipt="{{ $receiptUrl }}"
-                                        onclick="openDetailModal(this)"
+data-receipt="{{ $receiptUrl }}"
+data-payment-proof="{{ $paymentProofUrl }}"
+onclick="openDetailModal(this)"
                                     >
                                         Lihat detail
                                     </button>
@@ -2201,7 +2205,14 @@
         </div>
         <div class="modal-foot">
             <button type="button" class="btn secondary" onclick="closeModal('detailReimbursementModal')">Tutup</button>
-            <button type="button" class="btn primary" id="detailViewReceiptBtn">Lihat Bukti Transaksi</button>
+
+<button type="button" class="btn primary" id="detailViewReceiptBtn">
+    Lihat Bukti Transaksi
+</button>
+
+<button type="button" class="btn success" id="detailViewPaymentProofBtn" style="display: none;">
+    Lihat Bukti Transfer
+</button>
         </div>
     </div>
 </div>
@@ -2618,11 +2629,33 @@
             rejectionBox.style.display = 'none';
         }
 
-        const viewReceiptBtn = document.getElementById('detailViewReceiptBtn');
-        viewReceiptBtn.onclick = function () {
-            closeModal('detailReimbursementModal');
-            openReceiptModal(btn.dataset.receipt, btn.dataset.category + ' - ' + btn.dataset.amount);
-        };
+      const viewReceiptBtn = document.getElementById('detailViewReceiptBtn');
+
+viewReceiptBtn.onclick = function () {
+    closeModal('detailReimbursementModal');
+    openReceiptModal(
+        btn.dataset.receipt,
+        btn.dataset.category + ' - Bukti Transaksi'
+    );
+};
+
+// Tombol untuk melihat bukti transfer dari Pemilik
+const viewPaymentProofBtn = document.getElementById('detailViewPaymentProofBtn');
+
+if (btn.dataset.paymentProof) {
+    viewPaymentProofBtn.style.display = 'inline-flex';
+
+    viewPaymentProofBtn.onclick = function () {
+        closeModal('detailReimbursementModal');
+        openReceiptModal(
+            btn.dataset.paymentProof,
+            btn.dataset.category + ' - Bukti Transfer'
+        );
+    };
+} else {
+    viewPaymentProofBtn.style.display = 'none';
+    viewPaymentProofBtn.onclick = null;
+}
 
         openModal('detailReimbursementModal');
     }

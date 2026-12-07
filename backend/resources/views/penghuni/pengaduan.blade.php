@@ -271,6 +271,26 @@
         color: var(--alivare-slate-400);
     }
 
+    .field-input[type="file"] {
+        height: auto;
+        min-height: 42px;
+        padding: 9px 10px;
+        cursor: pointer;
+        background: #ffffff;
+    }
+
+    .field-input[type="file"]::file-selector-button {
+        margin-right: 10px;
+        padding: 6px 10px;
+        border: 1px solid var(--alivare-slate-200);
+        border-radius: 7px;
+        background: var(--alivare-slate-50);
+        color: var(--alivare-slate-700);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
     .field-input,
     .field-select,
     .field-textarea {
@@ -536,6 +556,9 @@
     }
 
     .complaint-photo-link {
+        appearance: none;
+        font-family: inherit;
+        cursor: pointer;
         display: inline-flex;
         align-items: center;
         gap: 6px;
@@ -1271,6 +1294,125 @@
             stroke-dashoffset: 0 !important;
         }
     }
+    /* MODAL LIGHTBOX FOTO PENGADUAN */
+.complaint-photo-link {
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.photo-lightbox-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .2s ease, visibility .2s ease;
+}
+
+.photo-lightbox-overlay.show {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.photo-lightbox-box {
+    width: 100%;
+    max-width: 680px;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 20px 35px -10px rgba(15, 23, 42, .25);
+}
+
+.photo-lightbox-head,
+.photo-lightbox-foot {
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.photo-lightbox-head {
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.photo-lightbox-head h4 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.photo-lightbox-body {
+    padding: 16px;
+}
+
+.photo-lightbox-canvas {
+    background: #0f172a;
+    border-radius: 9px;
+    padding: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    max-height: 65vh;
+    overflow: auto;
+}
+
+.photo-lightbox-canvas img {
+    max-width: 100%;
+    max-height: 60vh;
+    object-fit: contain;
+    border-radius: 6px;
+}
+
+.photo-lightbox-foot {
+    justify-content: flex-end;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+}
+
+.photo-lightbox-foot button,
+.photo-lightbox-foot a {
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.photo-lightbox-close {
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    color: #334155;
+}
+
+.photo-lightbox-full {
+    border: 1px solid #2563eb;
+    background: #2563eb;
+    color: #fff;
+}
+
+@media (max-width: 600px) {
+    .photo-lightbox-overlay {
+        padding: 12px;
+    }
+
+    .photo-lightbox-body {
+        padding: 10px;
+    }
+}
+
+ini taro dmn
 </style>
 
 <div class="complaint-dashboard">
@@ -1353,7 +1495,11 @@
                 </div>
             </div>
 
-            <form id="createComplaintForm" class="complaint-form" method="POST" action="{{ route('penghuni.pengaduan.store') }}">
+        <form id="createComplaintForm"
+      class="complaint-form"
+      method="POST"
+      enctype="multipart/form-data"
+      action="{{ route('penghuni.pengaduan.store') }}">
                 @csrf
 
                 <div class="field-block">
@@ -1433,6 +1579,46 @@
                     </svg>
                     <span>Pengaduan Anda akan ditinjau Admin terlebih dahulu sebelum diteruskan kepada Pemilik Properti.</span>
                 </div>
+
+                <div class="field-block">
+    <label class="field-label" for="photo">
+        <span>Foto Bukti Kerusakan</span>
+        <span class="field-char-hint">Opsional · Maks. 5 MB</span>
+    </label>
+
+    <input
+        type="file"
+        id="photo"
+        name="photo"
+        accept=".jpg,.jpeg,.png,.webp"
+        class="field-input @error('photo') is-invalid @enderror"
+    >
+
+    <small style="display:block;margin-top:6px;color:#64748b;font-size:12px">
+        Format JPG, JPEG, PNG, atau WEBP. Unggah foto agar pengelola lebih mudah memahami kendala.
+    </small>
+
+    @error('photo')
+        <span class="field-error" role="alert">{{ $message }}</span>
+    @enderror
+
+    <div id="photoPreviewContainer" style="display:none;margin-top:12px">
+        <img
+            id="photoPreview"
+            src=""
+            alt="Preview foto kerusakan"
+            style="width:100%;max-height:220px;object-fit:contain;border-radius:10px;border:1px solid #e2e8f0;background:#f8fafc"
+        >
+
+        <button
+            type="button"
+            id="removePhoto"
+            style="margin-top:8px;border:0;background:#fee2e2;color:#b91c1c;padding:7px 12px;border-radius:7px;cursor:pointer;font-size:12px"
+        >
+            Hapus Foto
+        </button>
+    </div>
+</div>
 
                 <button id="submitCreateComplaintBtn" class="btn-submit-complaint" type="submit">
                     <span class="btn-loading-spinner" aria-hidden="true"></span>
@@ -1537,14 +1723,20 @@
 
                         {{-- Foto Pengaduan jika tersedia --}}
                         @if ($c->photo_path)
-                            <a href="{{ asset('storage/' . $c->photo_path) }}" target="_blank" rel="noopener" class="complaint-photo-link">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                                    <circle cx="8.5" cy="8.5" r="1.5"/>
-                                    <polyline points="21 15 16 10 5 21"/>
-                                </svg>
-                                <span>Lihat foto pengaduan</span>
-                            </a>
+                          <button
+    type="button"
+    class="complaint-photo-link"
+    onclick="openPhotoModal('{{ asset('storage/' . $c->photo_path) }}', @js($c->title))"
+>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+         aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+        <circle cx="8.5" cy="8.5" r="1.5"/>
+        <polyline points="21 15 16 10 5 21"/>
+    </svg>
+    <span>Lihat foto pengaduan</span>
+</button>
                         @endif
 
                         {{-- TIMELINE PROSES PENGADUAN (BERDASARKAN DATA AKTUAL) --}}
@@ -1894,6 +2086,61 @@
     </div>
 </div>
 
+{{-- MODAL PREVIEW FOTO BUKTI PENGADUAN --}}
+<div
+    class="photo-lightbox-overlay"
+    id="tenantPhotoLightbox"
+    aria-hidden="true"
+>
+    <div
+        class="photo-lightbox-box"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tenantPhotoTitle"
+    >
+        <div class="photo-lightbox-head">
+            <h4 id="tenantPhotoTitle">Foto Bukti Pengaduan</h4>
+
+            <button
+                type="button"
+                class="photo-lightbox-close"
+                onclick="closePhotoModal()"
+                aria-label="Tutup"
+            >×</button>
+        </div>
+
+        <div class="photo-lightbox-body">
+            <div class="photo-lightbox-canvas">
+                <img
+                    id="tenantPhotoPreview"
+                    src=""
+                    alt="Foto bukti kerusakan"
+                >
+            </div>
+        </div>
+
+        <div class="photo-lightbox-foot">
+            <button
+                type="button"
+                class="photo-lightbox-close"
+                onclick="closePhotoModal()"
+            >
+                Tutup
+            </button>
+
+            <a
+                id="tenantPhotoFull"
+                href="#"
+                target="_blank"
+                rel="noopener"
+                class="photo-lightbox-full"
+            >
+                Buka Ukuran Penuh
+            </a>
+        </div>
+    </div>
+</div>
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     // 1. Loading State pada Form Buat Pengaduan Baru
@@ -1914,10 +2161,61 @@ document.addEventListener('DOMContentLoaded', function () {
             const submitIcon = createSubmitBtn.querySelector('.btn-submit-icon');
             if (submitIcon) submitIcon.style.display = 'none';
             if (createSubmitText) createSubmitText.textContent = 'Mengirim Pengaduan...';
+
         });
     }
 
-    // 2. Modal Konfirmasi Pengaduan Selesai dengan Sequenced SVG Check Animation
+    // 2. Preview foto pengaduan sebelum formulir dikirim
+    const photoInput = document.getElementById('photo');
+    const photoPreview = document.getElementById('photoPreview');
+    const photoPreviewContainer = document.getElementById('photoPreviewContainer');
+    const removePhotoButton = document.getElementById('removePhoto');
+
+    function clearPhotoPreview() {
+        if (photoInput) photoInput.value = '';
+        if (photoPreview) photoPreview.src = '';
+        if (photoPreviewContainer) photoPreviewContainer.style.display = 'none';
+    }
+
+    if (photoInput && photoPreview && photoPreviewContainer) {
+        photoInput.addEventListener('change', function () {
+            const file = this.files && this.files[0];
+
+            if (!file) {
+                clearPhotoPreview();
+                return;
+            }
+
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+            if (!allowedTypes.includes(file.type)) {
+                alert('Format foto harus JPG, JPEG, PNG, atau WEBP.');
+                clearPhotoPreview();
+                return;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Ukuran foto maksimal 5 MB.');
+                clearPhotoPreview();
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function (event) {
+                photoPreview.src = event.target.result;
+                photoPreviewContainer.style.display = 'block';
+            };
+
+            reader.readAsDataURL(file);
+        });
+    }
+
+    if (removePhotoButton) {
+        removePhotoButton.addEventListener('click', clearPhotoPreview);
+    }
+
+    // 3. Modal Konfirmasi Pengaduan Selesai dengan Sequenced SVG Check Animation
     const modalOverlay = document.getElementById('confirmSelesaiModal');
     const cancelButton = document.getElementById('cancelConfirmSelesai');
     const confirmButton = document.getElementById('submitConfirmSelesai');
@@ -2050,5 +2348,56 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 });
+</script>
+<script>
+    function openPhotoModal(url, title) {
+        const modal = document.getElementById('tenantPhotoLightbox');
+        const image = document.getElementById('tenantPhotoPreview');
+        const fullButton = document.getElementById('tenantPhotoFull');
+        const titleElement = document.getElementById('tenantPhotoTitle');
+
+        if (!modal || !image || !fullButton || !titleElement) return;
+
+        image.src = url;
+        fullButton.href = url;
+
+        titleElement.textContent = title
+            ? 'Foto Bukti — ' + title
+            : 'Foto Bukti Pengaduan';
+
+        modal.classList.add('show');
+        modal.setAttribute('aria-hidden', 'false');
+
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closePhotoModal() {
+        const modal = document.getElementById('tenantPhotoLightbox');
+
+        if (!modal) return;
+
+        modal.classList.remove('show');
+        modal.setAttribute('aria-hidden', 'true');
+
+        document.body.style.overflow = '';
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = document.getElementById('tenantPhotoLightbox');
+
+        if (modal) {
+            modal.addEventListener('click', function (event) {
+                if (event.target === modal) {
+                    closePhotoModal();
+                }
+            });
+        }
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                closePhotoModal();
+            }
+        });
+    });
 </script>
 @endsection

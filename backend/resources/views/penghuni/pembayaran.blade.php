@@ -894,6 +894,196 @@
         transform: translateY(-1px);
     }
 
+
+/* ====== MODAL KONFIRMASI PEMBAYARAN ====== */
+.alivare-confirm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1400;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(15, 23, 42, 0.60);
+    backdrop-filter: blur(4px);
+}
+
+.alivare-confirm-overlay.is-open {
+    display: flex;
+}
+
+.alivare-confirm-dialog {
+    width: 100%;
+    max-width: 420px;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 24px 50px rgba(15, 23, 42, 0.22);
+    animation: alivareConfirmIn 0.2s ease;
+}
+
+@keyframes alivareConfirmIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.alivare-confirm-icon {
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 15px;
+    display: grid;
+    place-items: center;
+    color: #2563eb;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 50%;
+}
+
+.alivare-confirm-icon svg {
+    width: 26px;
+    height: 26px;
+}
+
+
+/* ===== ANIMASI WALLET ICON ===== */
+
+.alivare-confirm-overlay.is-open .alivare-confirm-icon {
+    animation: walletCirclePop 0.65s cubic-bezier(.16, 1, .3, 1) both;
+}
+
+.alivare-confirm-overlay.is-open .alivare-confirm-icon svg {
+    animation: walletIconSlide 0.65s cubic-bezier(.16, 1, .3, 1) 0.12s both;
+    transform-origin: center;
+}
+
+@keyframes walletCirclePop {
+    0% {
+        opacity: 0;
+        transform: scale(0.3);
+    }
+    65% {
+        opacity: 1;
+        transform: scale(1.15);
+    }
+    85% {
+        transform: scale(0.94);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes walletIconSlide {
+    0% {
+        opacity: 0;
+        transform: translateY(-12px) scale(0.65) rotate(-12deg);
+    }
+    65% {
+        opacity: 1;
+        transform: translateY(2px) scale(1.12) rotate(4deg);
+    }
+    85% {
+        transform: translateY(-1px) scale(0.96) rotate(-2deg);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1) rotate(0);
+    }
+}
+
+.alivare-confirm-dialog h3 {
+    margin: 0 0 9px;
+    color: #0f172a;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.alivare-confirm-dialog p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.65;
+    text-align: center;
+}
+
+.alivare-confirm-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 23px;
+}
+
+.alivare-confirm-actions button {
+    flex: 1;
+    min-height: 42px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.alivare-confirm-cancel {
+    color: #475569;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+}
+
+.alivare-confirm-submit {
+    color: #ffffff;
+    background: #2563eb;
+    border: 1px solid #2563eb;
+}
+
+.alivare-confirm-submit:hover {
+    background: #1d4ed8;
+}
+
+.alivare-confirm-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+    .alivare-confirm-actions {
+        flex-direction: column-reverse;
+    }
+}
+
+
+    /* ===== ANIMASI TUTUP POPUP KONFIRMASI ====== */
+    .alivare-confirm-overlay.is-closing {
+        pointer-events: none;
+        animation: alivareOverlayOut 0.25s ease forwards;
+    }
+
+    .alivare-confirm-overlay.is-closing .alivare-confirm-dialog {
+        animation: alivareConfirmOut 0.25s cubic-bezier(.4, 0, .2, 1) forwards;
+    }
+
+    @keyframes alivareConfirmOut {
+        from {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+        to {
+            opacity: 0;
+            transform: scale(0.92) translateY(12px);
+        }
+    }
+
+    @keyframes alivareOverlayOut {
+        from { opacity: 1; }
+        to { opacity: 0; }
+    }
+
     /* ====== RESPONSIVE ====== */
     @media (max-width: 900px) {
         .alivare-pay-stats {
@@ -1311,12 +1501,12 @@
                             </div>
                         </div>
 
-                        <form
-                            method="POST"
-                            action="{{ route('penghuni.bayar', $bill) }}"
-                            enctype="multipart/form-data"
-                            onsubmit="return confirm('Pastikan metode pembayaran, tanggal bayar, dan bukti transfer sudah sesuai. Kirim bukti pembayaran sekarang?')"
-                        >
+                      <form
+    method="POST"
+    action="{{ route('penghuni.bayar', $bill) }}"
+    enctype="multipart/form-data"
+    class="alivare-payment-form"
+>
                             @csrf
 
                             {{-- METODE PEMBAYARAN --}}
@@ -1425,25 +1615,90 @@
         @endif
     @endforeach
 
+
+<!-- MODAL KONFIRMASI PEMBAYARAN -->
+<div
+    class="alivare-confirm-overlay"
+    id="alivarePaymentConfirm"
+    aria-hidden="true"
+>
+    <div
+        class="alivare-confirm-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="alivareConfirmTitle"
+    >
+        <div class="alivare-confirm-icon">
+            <svg viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2"/>
+                <path d="M2 10h20"/>
+                <path d="M6 15h4"/>
+            </svg>
+        </div>
+
+        <h3 id="alivareConfirmTitle">
+            Konfirmasi Pembayaran
+        </h3>
+
+        <p>
+            Pastikan metode pembayaran, tanggal pembayaran,
+            dan bukti transfer yang Anda unggah sudah benar.
+            Apakah Anda yakin ingin mengirim bukti pembayaran?
+        </p>
+
+        <div class="alivare-confirm-actions">
+            <button
+                type="button"
+                class="alivare-confirm-cancel"
+                id="cancelPaymentConfirm"
+            >
+                Periksa Kembali
+            </button>
+
+            <button
+                type="button"
+                class="alivare-confirm-submit"
+                id="submitPaymentConfirm"
+            >
+                Ya, Kirim Pembayaran
+            </button>
+        </div>
+    </div>
+</div>
+
 </div>
 
 <script>
+    /* ==========================================
+       ALIVARE - PENGHUNI PEMBAYARAN
+    ========================================== */
+
+    // Buka modal pembayaran tagihan.
     function openAlivarePayModal(modalId) {
         const modal = document.getElementById(modalId);
         if (!modal) return;
+
         modal.classList.add('is-open');
         modal.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
     }
 
+    // Tutup modal pembayaran tagihan.
     function closeAlivarePayModal(modalId) {
         const modal = document.getElementById(modalId);
         if (!modal) return;
+
         modal.classList.remove('is-open');
         modal.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
     }
 
+    // Tampilkan nama dan ukuran file bukti transfer.
     function handleAlivareProofChange(input, zoneId, labelId) {
         const zone = document.getElementById(zoneId);
         const label = document.getElementById(labelId);
@@ -1460,18 +1715,116 @@
         }
     }
 
+    // Referensi elemen modal konfirmasi.
+    let alivarePendingPaymentForm = null;
+    let paymentConfirmClosingTimer = null;
+
+    const paymentConfirmModal = document.getElementById('alivarePaymentConfirm');
+    const cancelPaymentConfirm = document.getElementById('cancelPaymentConfirm');
+    const submitPaymentConfirm = document.getElementById('submitPaymentConfirm');
+
+    // Buka popup konfirmasi dan ulangi animasi wallet setiap kali dibuka.
+    function openPaymentConfirm(form) {
+        if (!paymentConfirmModal) return;
+
+        alivarePendingPaymentForm = form;
+
+        if (paymentConfirmClosingTimer) {
+            clearTimeout(paymentConfirmClosingTimer);
+            paymentConfirmClosingTimer = null;
+        }
+
+        paymentConfirmModal.classList.remove('is-closing');
+        paymentConfirmModal.classList.add('is-open');
+        paymentConfirmModal.setAttribute('aria-hidden', 'false');
+
+        const walletIcon = paymentConfirmModal.querySelector('.alivare-confirm-icon');
+        const walletSvg = walletIcon ? walletIcon.querySelector('svg') : null;
+
+        if (walletIcon && walletSvg) {
+            walletIcon.style.animation = 'none';
+            walletSvg.style.animation = 'none';
+            void walletIcon.offsetWidth;
+            walletIcon.style.animation = '';
+            walletSvg.style.animation = '';
+        }
+    }
+
+    // Tutup popup konfirmasi dengan animasi.
+    function closePaymentConfirm() {
+        if (!paymentConfirmModal || !paymentConfirmModal.classList.contains('is-open')) return;
+
+        paymentConfirmModal.classList.add('is-closing');
+
+        if (paymentConfirmClosingTimer) {
+            clearTimeout(paymentConfirmClosingTimer);
+        }
+
+        paymentConfirmClosingTimer = setTimeout(function () {
+            paymentConfirmModal.classList.remove('is-open', 'is-closing');
+            paymentConfirmModal.setAttribute('aria-hidden', 'true');
+            alivarePendingPaymentForm = null;
+            paymentConfirmClosingTimer = null;
+
+            if (submitPaymentConfirm) {
+                submitPaymentConfirm.disabled = false;
+                submitPaymentConfirm.textContent = 'Ya, Kirim Pembayaran';
+            }
+        }, 250);
+    }
+
+    // Tangkap submit form setelah validasi browser berhasil.
+    document.querySelectorAll('.alivare-payment-form').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            openPaymentConfirm(form);
+        });
+    });
+
+    // Tombol Periksa Kembali.
+    if (cancelPaymentConfirm) {
+        cancelPaymentConfirm.addEventListener('click', closePaymentConfirm);
+    }
+
+    // Tombol Ya, Kirim Pembayaran.
+    if (submitPaymentConfirm) {
+        submitPaymentConfirm.addEventListener('click', function () {
+            if (!alivarePendingPaymentForm) return;
+
+            const form = alivarePendingPaymentForm;
+            submitPaymentConfirm.disabled = true;
+            submitPaymentConfirm.textContent = 'Mengirim...';
+
+            // Submit native agar event submit tidak memunculkan popup lagi.
+            // Validasi required sudah dijalankan saat submit pertama kali.
+            HTMLFormElement.prototype.submit.call(form);
+        });
+    }
+
+    // Klik backdrop modal pembayaran untuk menutup modal terkait.
     document.addEventListener('click', function (event) {
         if (event.target.classList && event.target.classList.contains('alivare-pay-modal')) {
             closeAlivarePayModal(event.target.id);
         }
+
+        // Klik backdrop konfirmasi menutup popup dengan animasi.
+        if (paymentConfirmModal && event.target === paymentConfirmModal) {
+            closePaymentConfirm();
+        }
     });
 
+    // Tombol Escape menutup popup yang sedang aktif.
     document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') {
-            document.querySelectorAll('.alivare-pay-modal.is-open').forEach(function (modal) {
-                closeAlivarePayModal(modal.id);
-            });
+        if (event.key !== 'Escape') return;
+
+        if (paymentConfirmModal && paymentConfirmModal.classList.contains('is-open')) {
+            closePaymentConfirm();
+            return;
         }
+
+        document.querySelectorAll('.alivare-pay-modal.is-open').forEach(function (modal) {
+            closeAlivarePayModal(modal.id);
+        });
     });
 </script>
 

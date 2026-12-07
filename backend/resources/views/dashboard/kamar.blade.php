@@ -118,6 +118,172 @@
 
         .actions { display: flex; gap: 8px; align-items: center; }
 
+
+/* ===== POPUP PREVIEW FOTO KAMAR ===== */
+.room-photo-trigger {
+    display: inline-flex;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+    border-radius: 8px;
+}
+
+.room-photo-trigger img {
+    width: 75px;
+    height: 55px;
+    object-fit: cover;
+    border-radius: 8px;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.room-photo-trigger:hover img {
+    transform: scale(1.06);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, .18);
+}
+
+
+/* ===== POPUP PREVIEW FOTO KAMAR ===== */
+
+.room-photo-preview {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(15, 23, 42, .70);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.room-photo-preview.open {
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.room-photo-preview-card {
+    width: 100%;
+    max-width: 900px;
+    height: min(85vh, 760px);
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .25);
+
+    opacity: 0;
+    transform: translateY(24px) scale(.93);
+}
+
+/* Header */
+.room-photo-preview-header {
+    height: 52px;
+    min-height: 52px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--slate-200);
+    background: #fff;
+}
+
+.room-photo-preview-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+.room-photo-preview-icon {
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    color: var(--primary);
+    background: var(--primary-soft);
+    border-radius: 7px;
+}
+
+.room-photo-preview-close {
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--slate-200);
+    border-radius: 7px;
+    background: white;
+    color: var(--slate-500);
+    font-size: 20px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+}
+
+/* Area gambar */
+.room-photo-preview-body {
+    flex: 1;
+    min-height: 0;
+    background: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow: hidden;
+}
+
+.room-photo-preview-body img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+}
+
+/* Footer */
+.room-photo-preview-footer {
+    min-height: 58px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    background: #f8fafc;
+    border-top: 1px solid var(--slate-200);
+}
+
+.room-photo-preview-footer .btn {
+    font-size: 12px !important;
+}
+
+@media (max-width: 600px) {
+    .room-photo-preview {
+        padding: 10px;
+    }
+
+    .room-photo-preview-card {
+        height: 85vh;
+    }
+
+    .room-photo-preview-body {
+        padding: 10px;
+    }
+}
+
+
+.room-photo-preview-close:hover {
+    background: #f1f5f9;
+}
+
+
         .modal-backdrop {
             position: fixed; inset: 0; z-index: 100;
             background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
@@ -279,17 +445,28 @@
                             data-tenant="{{ strtolower($tenantDisplayName ?? '') }}"
                             data-status="{{ $room->status }}">
                            <td><strong>{{ $room->room_number }}</strong></td>
+
 <td>
     @if ($room->photo)
-        <img
-            src="{{ asset('storage/' . $room->photo) }}"
-            alt="Foto kamar {{ $room->room_number }}"
-            style="width:75px;height:55px;object-fit:cover;border-radius:8px;"
+        <button
+            type="button"
+            class="room-photo-trigger"
+            onclick="openRoomPhoto(
+                @js(asset('storage/' . $room->photo)),
+                @js('Foto Kamar ' . $room->room_number)
+            )"
+            aria-label="Lihat foto kamar {{ $room->room_number }}"
         >
+            <img
+                src="{{ asset('storage/' . $room->photo) }}"
+                alt="Foto kamar {{ $room->room_number }}"
+            >
+        </button>
     @else
         <span class="tenant-empty">Belum ada foto</span>
     @endif
 </td>
+
 <td>{{ $room->property->name }}</td>
                             <td>
                                 @if ($assignedTenant)
@@ -357,6 +534,77 @@
         </section>
     </main>
 </div>
+
+
+
+<!-- POPUP PREVIEW FOTO KAMAR -->
+<div
+    class="room-photo-preview"
+    id="roomPhotoPreview"
+    aria-hidden="true"
+    onclick="if(event.target === this) closeRoomPhoto()"
+>
+    <div class="room-photo-preview-card">
+
+        <!-- HEADER -->
+        <div class="room-photo-preview-header">
+            <div class="room-photo-preview-title">
+                <span class="room-photo-preview-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <path d="m21 15-5-5L5 21"/>
+                    </svg>
+                </span>
+                <span id="roomPhotoPreviewTitle">Foto Kamar</span>
+            </div>
+
+            <button
+                type="button"
+                class="room-photo-preview-close"
+                onclick="closeRoomPhoto()"
+                aria-label="Tutup"
+            >&times;</button>
+        </div>
+
+        <!-- GAMBAR -->
+        <div class="room-photo-preview-body">
+            <img
+                id="roomPhotoPreviewImage"
+                src=""
+                alt="Foto kamar"
+            >
+        </div>
+
+        <!-- FOOTER -->
+        <div class="room-photo-preview-footer">
+            <button
+                type="button"
+                class="btn btn-secondary"
+                onclick="closeRoomPhoto()"
+            >
+                Tutup
+            </button>
+
+            <a
+                href="#"
+                id="roomPhotoPreviewNewTab"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn-primary"
+                style="text-decoration:none"
+            >
+                Buka di Tab Baru
+            </a>
+        </div>
+
+    </div>
+</div>
+
+
 
 <!-- MODAL TAMBAH / EDIT KAMAR & PENETAPAN PENGHUNI -->
 <div class="modal-backdrop" id="roomModal">
@@ -592,7 +840,12 @@ propertySelect.required = false;
     }
 
     roomModal.addEventListener('click', e => { if (e.target === roomModal) closeRoomModal(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeRoomModal(); });
+   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        closeRoomModal();
+        closeRoomPhoto();
+    }
+});
 
     document.getElementById('searchRoom').addEventListener('input', filterRooms);
     document.getElementById('filterProperty').addEventListener('change', filterRooms);
@@ -620,6 +873,106 @@ propertySelect.required = false;
             visible === 0 && document.querySelectorAll('#roomTable tbody tr[data-number]').length > 0
                 ? 'flex' : 'none';
     }
+
+function animateRoomPhoto(show = true) {
+    const modal = document.getElementById('roomPhotoPreview');
+    const card = modal?.querySelector('.room-photo-preview-card');
+
+    if (!modal || !card) return;
+
+    modal.getAnimations().forEach(a => a.cancel());
+    card.getAnimations().forEach(a => a.cancel());
+
+    if (show) {
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+
+        modal.animate(
+            [{ opacity: 0 }, { opacity: 1 }],
+            {
+                duration: 280,
+                easing: 'ease',
+                fill: 'forwards'
+            }
+        );
+
+        card.animate(
+            [
+                { opacity: 0, transform: 'translateY(24px) scale(.93)' },
+                { opacity: 1, transform: 'translateY(0) scale(1)' }
+            ],
+            {
+                duration: 380,
+                easing: 'cubic-bezier(.16, 1, .3, 1)',
+                fill: 'forwards'
+            }
+        );
+
+    } else {
+        const overlay = modal.animate(
+            [{ opacity: 1 }, { opacity: 0 }],
+            {
+                duration: 250,
+                easing: 'ease',
+                fill: 'forwards'
+            }
+        );
+
+        const popup = card.animate(
+            [
+                { opacity: 1, transform: 'translateY(0) scale(1)' },
+                { opacity: 0, transform: 'translateY(16px) scale(.94)' }
+            ],
+            {
+                duration: 280,
+                easing: 'ease-in',
+                fill: 'forwards'
+            }
+        );
+
+        Promise.all([overlay.finished, popup.finished])
+            .then(() => {
+                modal.classList.remove('open');
+                modal.setAttribute('aria-hidden', 'true');
+
+                overlay.cancel();
+                popup.cancel();
+
+                document.getElementById('roomPhotoPreviewImage').src = '';
+                document.body.style.overflow = '';
+            })
+            .catch(() => {});
+    }
+}
+
+
+function openRoomPhoto(imageUrl, title) {
+    const modal = document.getElementById('roomPhotoPreview');
+    const image = document.getElementById('roomPhotoPreviewImage');
+    const heading = document.getElementById('roomPhotoPreviewTitle');
+    const newTab = document.getElementById('roomPhotoPreviewNewTab');
+
+    if (!modal || !image || !imageUrl) return;
+
+    image.src = imageUrl;
+    image.alt = title || 'Foto kamar';
+    heading.textContent = title || 'Foto Kamar';
+    newTab.href = imageUrl;
+
+    document.body.style.overflow = 'hidden';
+
+    animateRoomPhoto(true);
+}
+
+
+function closeRoomPhoto() {
+    const modal = document.getElementById('roomPhotoPreview');
+
+    if (!modal || !modal.classList.contains('open')) return;
+
+    animateRoomPhoto(false);
+}
+
 </script>
 
 @include('components.delete-confirm-modal')
