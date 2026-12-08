@@ -109,19 +109,6 @@ Route::get('/dashboard/admin/pembayaran', [AdminPaymentController::class, 'index
 
 Route::put('/dashboard/admin/pembayaran/{payment}/verifikasi', [AdminPaymentController::class, 'decide'])
     ->name('admin.payments.decide');
-
-        // MANAJEMEN TEKNISI
-Route::get('/dashboard/admin/teknisi', [TechnicianController::class, 'index'])
-    ->name('admin.technicians.index');
-
-Route::post('/dashboard/admin/teknisi', [TechnicianController::class, 'store'])
-    ->name('admin.technicians.store');
-
-Route::put('/dashboard/admin/teknisi/{technician}', [TechnicianController::class, 'update'])
-    ->name('admin.technicians.update');
-
-Route::delete('/dashboard/admin/teknisi/{technician}', [TechnicianController::class, 'destroy'])
-    ->name('admin.technicians.destroy');
 });
 
 // ========================================
@@ -171,6 +158,21 @@ Route::middleware(['auth', 'role:pemilik'])->group(function () {
     Route::put('/dashboard/pemilik/reimbursement/{reimbursement}/bayar', [ReimbursementController::class, 'markPaid'])
         ->name('owner.reimbursements.paid');
 });
+
+// ========================================
+// MANAJEMEN TEKNISI PEMILIK
+// ========================================
+
+Route::middleware(['auth', 'role:pemilik'])
+    ->prefix('dashboard/pemilik/teknisi')
+    ->name('owner.technicians.')
+    ->controller(TechnicianController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::put('/{technician}', 'update')->name('update');
+        Route::delete('/{technician}', 'destroy')->name('destroy');
+    });
 
 // ========================================
 // DASHBOARD PEMILIK & PENGUMUMAN

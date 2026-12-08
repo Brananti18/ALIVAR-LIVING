@@ -43,7 +43,7 @@
             --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+       * { box-sizing: border-box; }
 
         body {
             font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -55,103 +55,57 @@
         a { color: inherit; text-decoration: none; }
         button, input, select, textarea { font: inherit; }
 
-        .app { display: flex; min-height: 100vh; }
+        .layout { display: flex; min-height: calc(100vh - 70px); }
 
-        /* ====== SIDEBAR (KONSISTEN DENGAN DASHBOARD ADMIN ALIVARE) ====== */
-        .sidebar {
-            width: 240px;
-            flex-shrink: 0;
-            background: var(--navy);
-            color: #ffffff;
-            padding: 24px 16px;
-            display: flex;
-            flex-direction: column;
-        }
 
-        .brand {
+      
+
+        /* ====== MAIN & TOPBAR (SAMA DENGAN HALAMAN KAMAR) ====== */
+        .topbar {
+            min-height: 70px;
+            height: 70px;
+            padding: 0 24px;
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: space-between;
+            gap: 32px;
             background: #ffffff;
-            padding: 8px 12px;
-            border-radius: var(--radius-sm);
-            margin-bottom: 24px;
-            width: 100%;
+            border-bottom: 1px solid var(--slate-200);
+            position: sticky;
+            top: 0;
+            z-index: 30;
         }
 
-        .brand img {
-            height: 44px;
-            width: auto;
-            max-width: 100%;
-            object-fit: contain;
-        }
-
-        .menu-label {
-            color: #64748b;
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin: 16px 8px 8px;
-        }
-
-        .menu-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 12px;
-            margin-bottom: 4px;
-            border-radius: var(--radius-sm);
-            color: #94a3b8;
-            font-size: 13px;
-            font-weight: 500;
-            transition: background-color 0.2s ease, color 0.2s ease;
-        }
-
-        .menu-item:hover {
-            background: var(--navy-light);
-            color: #ffffff;
-        }
-
-        .menu-item.active {
-            background: var(--blue);
-            color: #ffffff;
-            font-weight: 600;
-        }
-
-        .menu-icon {
-            width: 20px;
-            height: 20px;
+        .topbar .brand {
             display: flex;
             align-items: center;
             justify-content: center;
+            height: 100%;
+            width: 170px;
             flex-shrink: 0;
         }
 
-        .menu-icon svg {
-            width: 18px;
-            height: 18px;
+     .brand img {
+    height: 44px !important;
+    width: auto !important;
+    max-width: 100% !important;
+    object-fit: contain;
+}
+
+        .sidebar {
+            width: 220px;
+            padding: 24px 16px;
+            background: #ffffff;
+            border-right: 1px solid var(--slate-200);
+            flex-shrink: 0;
         }
 
-        /* ====== MAIN & TOPBAR ====== */
         .main {
             flex: 1;
             min-width: 0;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .topbar {
-            height: 64px;
-            background: var(--card-bg);
-            border-bottom: 1px solid var(--slate-200);
-            padding: 0 32px;
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            position: sticky;
-            top: 0;
-            z-index: 25;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 32px;
         }
 
         .top-actions {
@@ -240,24 +194,25 @@
         .account-logout:hover { background: var(--red-soft); color: var(--red); }
         .account-logout .account-icon { color: var(--red); }
 
-        /* ====== CONTENT CONTAINER ====== */
+       /* ===== CONTENT CONTAINER ===== */
         .content {
-            max-width: 1400px;
             width: 100%;
-            margin: 0 auto;
-            padding: 28px 32px 48px;
+            max-width: none;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
             flex: 1;
         }
 
         /* ====== 1. HEADER HALAMAN ====== */
-        .page-header {
-            display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 20px;
-            margin-bottom: 24px;
-            flex-wrap: wrap;
-        }
+       .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
 
         .page-title {
             font-size: 26px;
@@ -1310,10 +1265,12 @@
         }
 
         @media (max-width: 768px) {
-            .app { flex-direction: column; }
-            .sidebar { width: 100%; padding: 16px; }
             .topbar { padding: 0 16px; }
-            .content { padding: 20px 16px 40px; }
+            .sidebar { display: none; }
+            .main { padding: 20px 16px 80px; }
+            .content { padding: 0; }
+            .page-header { flex-direction: column; gap: 16px; }
+            .page-header .btn { width: 100%; }
             .stats-grid { grid-template-columns: 1fr; }
             .filter-toolbar { grid-template-columns: 1fr; }
             .modal-form-grid { grid-template-columns: 1fr; }
@@ -1325,12 +1282,6 @@
 
 <body>
 @php
-    // Hitung statistik dinamis dari database (tetap akurat meskipun $technicians dipaginasi)
-    $totalTechniciansCount = \App\Models\Technician::count();
-    $availableTechniciansCount = \App\Models\Technician::where('availability', 'available')->count();
-    $unavailableTechniciansCount = \App\Models\Technician::where('availability', 'unavailable')->count();
-    $activeTechniciansCount = \App\Models\Technician::where('is_active', true)->count();
-
    // Daftar kategori spesialisasi teknisi
 $specializationOptions = [
     'Listrik',
@@ -1345,55 +1296,20 @@ $specializationOptions = [
 ];
 @endphp
 
-<div class="app">
+{{-- TOPBAR OWNER (SAMA DENGAN HALAMAN KAMAR KOST) --}}
+<header class="topbar">
+    <a class="brand" href="{{ route('dashboard.pemilik') }}">
+        <img src="{{ asset('images/alivare-logo.png') }}" alt="Logo Alivare">
+    </a>
+    @include('components.topbar-actions')
+</header>
 
-  <!-- SIDEBAR ADMIN -->
-@include('components.admin-sidebar')
+<div class="layout">
+    <aside class="sidebar">
+        @include('components.sidebar-menu')
+    </aside>
 
-    {{-- MAIN CONTENT --}}
     <main class="main">
-
-        {{-- TOPBAR --}}
-        <header class="topbar">
-            <div class="top-actions">
-                <div class="account-menu">
-                    <button class="avatar" id="accountMenuButton" type="button" aria-expanded="false" aria-controls="accountDropdown">
-                        {{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}
-                    </button>
-                    <div class="account-dropdown" id="accountDropdown" hidden>
-                        <div class="account-info">
-                            <strong>{{ auth()->user()->name ?? 'Administrator' }}</strong>
-                            <small>{{ auth()->user()->email ?? 'admin@alivare.com' }}</small>
-                        </div>
-
-                        <div class="account-divider"></div>
-
-                        <a href="{{ route('profile.edit') }}" class="account-item">
-                            <span class="account-icon">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
-                                    <circle cx="12" cy="7" r="4"/>
-                                </svg>
-                            </span>
-                            <span>Profil Saya</span>
-                        </a>
-
-                        <div class="account-divider"></div>
-
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit" class="account-item account-logout">
-                                <span class="account-icon">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                                </span>
-                                <span>Keluar</span>
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </header>
-
         <section class="content">
 
             {{-- 1. HEADER HALAMAN + TOMBOL TAMBAH TEKNISI --}}
@@ -1673,7 +1589,7 @@ $specializationOptions = [
                                         <button type="button"
                                                 class="btn-action edit"
                                                 onclick="openEditModal(this)"
-                                                data-action="{{ route('admin.technicians.update', $technician) }}"
+                                                data-action="{{ route('owner.technicians.update', $technician) }}"
                                                 data-name="{{ $technician->name }}"
                                                 data-phone="{{ $technician->phone }}"
                                                 data-specialization="{{ $technician->specialization }}"
@@ -1690,7 +1606,7 @@ $specializationOptions = [
 
                                         <button type="button"
                                                 class="btn-action delete"
-                                                onclick="openDeleteModal('{{ route('admin.technicians.destroy', $technician) }}', '{{ addslashes($technician->name) }}')">
+                                                onclick="openDeleteModal('{{ route('owner.technicians.destroy', $technician) }}', '{{ addslashes($technician->name) }}')">
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                 <polyline points="3 6 5 6 21 6"/>
                                                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
@@ -1801,7 +1717,7 @@ $specializationOptions = [
             </button>
         </div>
 
-        <form id="createTechnicianForm" action="{{ route('admin.technicians.store') }}" method="POST">
+        <form id="createTechnicianForm" action="{{ route('owner.technicians.store') }}" method="POST">
             @csrf
 
             <div class="modal-body">

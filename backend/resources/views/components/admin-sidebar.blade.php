@@ -106,15 +106,6 @@
         <span>Verifikasi Pembayaran</span>
     </a>
 
-    <a href="{{ route('admin.technicians.index') }}"
-       class="menu-item {{ request()->routeIs('admin.technicians.*') ? 'active' : '' }}">
-        <span class="menu-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 12l-2-2z"/>
-            </svg>
-        </span>
-        <span>Manajemen Teknisi</span>
-    </a>
 </aside>
 
 

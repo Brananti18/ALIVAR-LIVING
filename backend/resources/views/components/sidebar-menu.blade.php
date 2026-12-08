@@ -161,4 +161,17 @@
         </span>
         <span>Reimbursement</span>
     </a>
+
+    {{-- MANAJEMEN TEKNISI --}}
+<a href="{{ route('owner.technicians.index') }}"
+   class="nav-link {{ request()->routeIs('owner.technicians.*') ? 'active' : '' }}">
+    <span class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 12l-2-2z"/>
+        </svg>
+    </span>
+    <span>Manajemen Teknisi</span>
+</a>
 @endif
