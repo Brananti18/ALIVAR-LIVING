@@ -37,10 +37,11 @@ class PenyewaController extends Controller
             ->get();
 
         // 4. Informasi & Pengumuman dari Admin (tabel announcements)
-        $pengumuman = DB::table('announcements')
-            ->orderByDesc('created_at')
-            ->limit(5)
-            ->get();
+       $pengumuman = DB::table('announcements')
+    ->where('is_active', true)
+    ->orderByDesc('created_at')
+    ->limit(5)
+    ->get();
 
         return view('dashboard.user', compact('kontrak', 'tagihan', 'pengaduan', 'pengumuman'));
     }

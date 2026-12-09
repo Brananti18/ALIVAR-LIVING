@@ -16,11 +16,14 @@
             --primary-border: #bfdbfe;
             --bg: #f8fafc;
             --card-bg: #ffffff;
+            --slate-50: #f8fafc;
             --slate-100: #f1f5f9;
             --slate-200: #e2e8f0;
             --slate-300: #cbd5e1;
+            --slate-400: #94a3b8;
             --slate-500: #64748b;
             --slate-600: #475569;
+            --slate-700: #334155;
             --slate-800: #1e293b;
             --success: #059669;
             --success-hover: #047857;
@@ -29,14 +32,16 @@
             --warning: #b45309;
             --warning-bg: #fffbeb;
             --warning-border: #fde68a;
-            --danger: #ef4444;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
             --danger-bg: #fef2f2;
             --danger-border: #fecaca;
             --radius-sm: 6px;
+            --radius-md: 9px;
             --radius-lg: 12px;
             --radius-xl: 14px;
             --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+            --shadow-sm: 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
         }
 
         * {
@@ -63,80 +68,84 @@
         }
 
         /* =========================================================
-           1. TOPBAR & SIDEBAR (IDENTIK DENGAN HALAMAN KAMAR KOST)
+           1. TOPBAR & SIDEBAR (IDENTIK DENGAN HALAMAN ALIVARE LAIN)
            ========================================================= */
+        .topbar {
+            min-height: 70px;
+            height: 70px;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 32px;
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--slate-200);
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
 
-.topbar {
-    min-height: 70px;
-    height: 70px;
-    padding: 0 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 32px;
-    background: var(--card-bg);
-    border-bottom: 1px solid var(--slate-200);
-    position: sticky;
-    top: 0;
-    z-index: 30;
-}
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
 
-.topbar-left {
-    display: flex;
-    align-items: center;
-    height: 100%;
-}
+        .brand {
+            width: 170px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
 
-.brand {
-    width: 170px;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    text-decoration: none;
-    flex-shrink: 0;
-}
+        .brand img {
+            height: 44px;
+            width: auto;
+            max-width: 100%;
+            object-fit: contain;
+        }
 
-.brand img {
-    height: 44px;
-    width: auto;
-    max-width: 100%;
-    object-fit: contain;
-}
+        .layout {
+            display: flex;
+            min-height: calc(100vh - 70px);
+        }
 
-.layout {
-    display: flex;
-    min-height: calc(100vh - 70px);
-}
+        .sidebar {
+            width: 220px;
+            padding: 24px 16px;
+            background: var(--card-bg);
+            border-right: 1px solid var(--slate-200);
+            flex-shrink: 0;
+        }
 
-.sidebar {
-    width: 220px;
-    padding: 24px 16px;
-    background: var(--card-bg);
-    border-right: 1px solid var(--slate-200);
-    flex-shrink: 0;
-}
-
-.main {
-    flex: 1;
-    min-width: 0;
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 32px;
-}
-
+        .main {
+            flex: 1;
+            min-width: 0;
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 32px 36px;
+        }
 
         /* =========================================================
-           2. COMPACT PAGE HEADER
+           2. PAGE HEADER
            ========================================================= */
         .page-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-            margin-bottom: 22px;
+            align-items: flex-start;
+            gap: 20px;
+            margin-bottom: 24px;
             flex-wrap: wrap;
+        }
+
+        .page-title-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
 
         .page-title-row {
@@ -144,22 +153,22 @@
             align-items: center;
             gap: 10px;
             flex-wrap: wrap;
-            margin-bottom: 4px;
         }
 
         .page-header h1 {
             margin: 0;
-            font-size: 24px;
+            font-size: 25px;
             font-weight: 700;
-            letter-spacing: -0.02em;
+            letter-spacing: -0.025em;
             color: var(--navy);
+            line-height: 1.2;
         }
 
         .count-chip {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 4px 10px;
+            padding: 4px 11px;
             border-radius: 99px;
             font-size: 12px;
             font-weight: 600;
@@ -178,19 +187,20 @@
             margin: 0;
             color: var(--slate-500);
             font-size: 13.5px;
+            line-height: 1.5;
         }
 
         .date-badge {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 8px 13px;
+            padding: 9px 14px;
             background: var(--card-bg);
             border: 1px solid var(--slate-200);
-            border-radius: 9px;
+            border-radius: var(--radius-md);
             font-size: 12.5px;
             font-weight: 600;
-            color: var(--slate-600);
+            color: var(--slate-700);
             box-shadow: var(--shadow-xs);
             white-space: nowrap;
         }
@@ -199,6 +209,7 @@
             width: 15px;
             height: 15px;
             color: var(--primary);
+            flex-shrink: 0;
         }
 
         /* =========================================================
@@ -257,49 +268,53 @@
         }
 
         /* =========================================================
-           4. SUMMARY STAT CARDS (5 CARDS)
+           4. SUMMARY STAT CARDS (5 KARTU SERAGAM)
            ========================================================= */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
-            gap: 14px;
+            gap: 16px;
             margin-bottom: 24px;
+            align-items: stretch;
         }
 
         .stat-card {
             background: var(--card-bg);
             border: 1px solid var(--slate-200);
             border-radius: var(--radius-lg);
-            padding: 16px 18px;
+            padding: 18px 20px;
             box-shadow: var(--shadow-xs);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            min-height: 118px;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
         }
 
         .stat-card:hover {
-            transform: translateY(-1px);
+            transform: translateY(-2px);
             box-shadow: var(--shadow-sm);
+            border-color: var(--slate-300);
         }
 
         .stat-top {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
+            gap: 10px;
             margin-bottom: 12px;
         }
 
         .stat-label {
-            font-size: 12px;
+            font-size: 12.5px;
             font-weight: 600;
-            color: var(--slate-500);
+            color: var(--slate-600);
+            line-height: 1.3;
         }
 
         .stat-icon {
-            width: 34px;
-            height: 34px;
+            width: 36px;
+            height: 36px;
             border-radius: 9px;
             display: grid;
             place-items: center;
@@ -335,22 +350,28 @@
             border: 1px solid var(--primary-border);
         }
 
+        .stat-bottom {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
         .stat-value {
-            font-size: 24px;
+            font-size: 26px;
             font-weight: 700;
             color: var(--navy);
-            letter-spacing: -0.02em;
+            letter-spacing: -0.025em;
+            line-height: 1.15;
             font-variant-numeric: tabular-nums;
         }
 
         .stat-sub {
-            margin-top: 6px;
-            font-size: 11.5px;
+            font-size: 12px;
             color: var(--slate-500);
         }
 
         /* =========================================================
-           5. MAIN TABLE PANEL & FILTER BAR
+           5. MAIN TABLE PANEL & FILTER TOOLBAR
            ========================================================= */
         .panel {
             background: var(--card-bg);
@@ -361,7 +382,7 @@
         }
 
         .panel-header {
-            padding: 18px 22px 14px;
+            padding: 20px 24px 14px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -369,21 +390,39 @@
             flex-wrap: wrap;
         }
 
+        .panel-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
         .panel-title {
-            font-size: 16px;
+            font-size: 16.5px;
             font-weight: 700;
             color: var(--navy);
             margin: 0;
+            letter-spacing: -0.01em;
         }
 
         .panel-meta {
-            font-size: 12.5px;
-            font-weight: 500;
-            color: var(--slate-500);
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 99px;
+            background: var(--slate-100);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--slate-600);
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .panel-meta.is-filtered {
+            background: var(--primary-light);
+            color: var(--primary);
         }
 
         .toolbar {
-            padding: 0 22px 16px;
+            padding: 0 24px 18px;
             display: flex;
             align-items: center;
             gap: 12px;
@@ -393,7 +432,7 @@
         .search-wrap {
             position: relative;
             flex: 1;
-            min-width: 240px;
+            min-width: 260px;
         }
 
         .search-wrap svg {
@@ -401,22 +440,35 @@
             left: 13px;
             top: 50%;
             transform: translateY(-50%);
-            width: 15px;
-            height: 15px;
-            color: var(--slate-500);
+            width: 16px;
+            height: 16px;
+            color: var(--slate-400);
             pointer-events: none;
+            transition: color 0.15s ease;
+        }
+
+        .search-wrap:focus-within svg {
+            color: var(--primary);
         }
 
         .search-input {
             width: 100%;
             height: 40px;
-            padding: 0 14px 0 38px;
+            padding: 0 14px 0 39px;
             border: 1px solid var(--slate-200);
-            border-radius: 9px;
+            border-radius: var(--radius-md);
             background: var(--card-bg);
             color: var(--navy);
             font-size: 13px;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+
+        .search-input::placeholder {
+            color: var(--slate-400);
+        }
+
+        .search-input:hover {
+            border-color: var(--slate-300);
         }
 
         .search-input:focus {
@@ -425,21 +477,32 @@
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
         }
 
+        .search-input.has-value,
+        .filter-select.has-value {
+            border-color: var(--primary-border);
+            background-color: #fafcff;
+        }
+
         .filter-select {
             height: 40px;
-            min-width: 185px;
-            padding: 0 34px 0 13px;
+            min-width: 205px;
+            padding: 0 36px 0 14px;
             border: 1px solid var(--slate-200);
-            border-radius: 9px;
+            border-radius: var(--radius-md);
             background-color: var(--card-bg);
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
             background-repeat: no-repeat;
-            background-position: right 11px center;
+            background-position: right 12px center;
             appearance: none;
             color: var(--navy);
             font-size: 13px;
             font-weight: 500;
             cursor: pointer;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .filter-select:hover {
+            border-color: var(--slate-300);
         }
 
         .filter-select:focus {
@@ -448,33 +511,77 @@
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
         }
 
+        .reset-filter-btn {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            height: 40px;
+            padding: 0 13px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--slate-200);
+            background: var(--slate-50);
+            color: var(--slate-600);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .reset-filter-btn.visible {
+            display: inline-flex;
+        }
+
+        .reset-filter-btn:hover {
+            background: var(--slate-100);
+            color: var(--navy);
+            border-color: var(--slate-300);
+        }
+
+        /* =========================================================
+           6. TABEL REIMBURSEMENT (9 KOLOM UTUH PADA DESKTOP 1920x1080)
+           ========================================================= */
         .table-wrap {
-            overflow-x: auto;
             width: 100%;
+            overflow-x: visible;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 1120px;
+            table-layout: fixed;
+            min-width: 0;
         }
 
+        /* Distribusi Proporsional 9 Kolom = 100% */
+        col.col-date       { width: 10.5%; }
+        col.col-category   { width: 8.5%; }
+        col.col-desc       { width: 16.5%; }
+        col.col-amount     { width: 9.5%; }
+        col.col-receipt    { width: 9%; }
+        col.col-approval   { width: 10%; }
+        col.col-payment    { width: 11%; }
+        col.col-completion { width: 11%; }
+        col.col-action     { width: 14%; }
+
         th {
-            padding: 13px 18px;
-            background: var(--bg);
+            padding: 13px 8px;
+            background: var(--slate-50);
             border-top: 1px solid var(--slate-200);
             border-bottom: 1px solid var(--slate-200);
             text-align: left;
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.04em;
+            line-height: 1.35;
             color: var(--slate-500);
-            white-space: nowrap;
+            white-space: normal;
+            vertical-align: middle;
         }
 
         td {
-            padding: 16px 18px;
+            padding: 16px 8px;
             border-bottom: 1px solid var(--slate-200);
             text-align: left;
             vertical-align: middle;
@@ -482,8 +589,23 @@
             color: var(--navy);
         }
 
+        th:first-child,
+        td:first-child {
+            padding-left: 22px;
+        }
+
+        th:last-child,
+        td:last-child {
+            padding-right: 22px;
+        }
+
+        th.col-center,
+        td.col-center {
+            text-align: center;
+        }
+
         tbody tr {
-            transition: background-color 0.12s ease;
+            transition: background-color 0.14s ease;
         }
 
         tbody tr:hover {
@@ -495,9 +617,12 @@
         }
 
         .date-main {
+            display: block;
             font-weight: 600;
+            font-size: 13px;
             color: var(--navy);
             white-space: nowrap;
+            font-variant-numeric: tabular-nums;
         }
 
         .date-sub {
@@ -505,32 +630,42 @@
             margin-top: 3px;
             font-size: 11.5px;
             color: var(--slate-500);
-            white-space: nowrap;
+            line-height: 1.35;
+            overflow-wrap: break-word;
+            word-break: break-word;
         }
 
         .category-badge {
             display: inline-flex;
             align-items: center;
-            padding: 4px 10px;
+            padding: 4px 9px;
             border-radius: 7px;
             background: var(--slate-100);
+            border: 1px solid var(--slate-200);
             color: var(--slate-800);
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 600;
-            white-space: nowrap;
+            line-height: 1.3;
+            max-width: 100%;
+            overflow-wrap: break-word;
+            word-break: break-word;
         }
 
         .desc-wrapper {
-            max-width: 260px;
+            width: 100%;
+            min-width: 0;
         }
 
         .desc-text {
-            color: var(--slate-600);
+            color: var(--slate-700);
+            font-size: 12.5px;
             line-height: 1.45;
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
+            overflow-wrap: break-word;
+            word-break: break-word;
         }
 
         .detail-btn-link {
@@ -548,18 +683,20 @@
         }
 
         .detail-btn-link:hover {
+            color: var(--primary-hover);
             text-decoration: underline;
         }
 
         .rejection-hint {
-            margin-top: 5px;
+            margin-top: 6px;
             padding: 5px 8px;
             border-radius: 6px;
             background: var(--danger-bg);
             border: 1px solid var(--danger-border);
             color: #991b1b;
-            font-size: 11.5px;
+            font-size: 11px;
             line-height: 1.4;
+            overflow-wrap: break-word;
         }
 
         .amount-text {
@@ -567,19 +704,20 @@
             color: var(--navy);
             white-space: nowrap;
             font-variant-numeric: tabular-nums;
-            font-size: 13.5px;
+            font-size: 13px;
         }
 
         .receipt-btn {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 6px 11px;
+            justify-content: center;
+            gap: 5px;
+            padding: 6px 10px;
             border-radius: 8px;
             border: 1px solid var(--primary-border);
             background: var(--primary-light);
             color: var(--primary);
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 600;
             cursor: pointer;
             white-space: nowrap;
@@ -588,18 +726,21 @@
 
         .receipt-btn:hover {
             background: #dbeafe;
+            border-color: #93c5fd;
         }
 
         .receipt-btn svg {
-            width: 14px;
-            height: 14px;
+            width: 13.5px;
+            height: 13.5px;
+            flex-shrink: 0;
         }
 
         .badge {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 5px 10px;
+            justify-content: center;
+            gap: 5px;
+            padding: 4px 10px;
             border-radius: 99px;
             font-size: 11.5px;
             font-weight: 600;
@@ -611,6 +752,7 @@
             height: 6px;
             border-radius: 50%;
             background: currentColor;
+            flex-shrink: 0;
         }
 
         .badge-pending {
@@ -627,7 +769,7 @@
 
         .badge-rejected {
             background: var(--danger-bg);
-            color: #dc2626;
+            color: var(--danger);
             border: 1px solid var(--danger-border);
         }
 
@@ -656,7 +798,19 @@
         }
 
         .action-cell {
+            text-align: center;
             white-space: nowrap;
+        }
+
+        .action-cell .btn {
+            padding: 6px 10px;
+            font-size: 11.5px;
+            gap: 4px;
+        }
+
+        .action-cell .btn svg {
+            width: 13px;
+            height: 13px;
         }
 
         .btn {
@@ -664,10 +818,10 @@
             align-items: center;
             justify-content: center;
             gap: 6px;
-            padding: 8px 13px;
+            padding: 8px 14px;
             border-radius: 8px;
             border: 1px solid transparent;
-            font-size: 12px;
+            font-size: 12.5px;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.15s ease;
@@ -678,6 +832,7 @@
         .btn svg {
             width: 14px;
             height: 14px;
+            flex-shrink: 0;
         }
 
         .btn-pay {
@@ -706,7 +861,7 @@
         }
 
         .btn-secondary:hover {
-            background: var(--bg);
+            background: var(--slate-50);
         }
 
         .btn-danger {
@@ -715,12 +870,13 @@
         }
 
         .btn-danger:hover {
-            background: #dc2626;
+            background: var(--danger-hover);
         }
 
         .action-group {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 6px;
         }
 
@@ -744,6 +900,7 @@
         .action-note {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 5px;
             font-size: 12px;
             font-weight: 500;
@@ -792,8 +949,12 @@
             line-height: 1.5;
         }
 
+        .no-filter-match-row {
+            display: none;
+        }
+
         /* =========================================================
-           6. MODALS (LIGHTBOX BUKTI, DETAIL, KONFIRMASI BAYAR)
+           7. MODALS (LIGHTBOX BUKTI, DETAIL, BAYAR, ACC, TOLAK)
            ========================================================= */
         .modal-overlay {
             position: fixed;
@@ -868,7 +1029,7 @@
         }
 
         .modal-close:hover {
-            background: var(--bg);
+            background: var(--slate-50);
             color: var(--navy);
         }
 
@@ -877,7 +1038,7 @@
         }
 
         .summary-box {
-            background: var(--bg);
+            background: var(--slate-50);
             border: 1px solid var(--slate-200);
             border-radius: 10px;
             padding: 14px 16px;
@@ -903,7 +1064,7 @@
 
         .modal-foot {
             padding: 14px 20px;
-            background: var(--bg);
+            background: var(--slate-50);
             border-top: 1px solid var(--slate-200);
             display: flex;
             justify-content: flex-end;
@@ -937,26 +1098,34 @@
         }
 
         /* =========================================================
-           7. RESPONSIVE
+           8. RESPONSIVE
            ========================================================= */
-        @media (max-width: 1200px) {
+        @media (max-width: 1240px) {
             .stats-grid {
                 grid-template-columns: repeat(3, minmax(0, 1fr));
             }
+
+            .table-wrap {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 1020px;
+            }
         }
 
-      .mobile-menu-btn {
-    display: none;
-}
+        .mobile-menu-btn {
+            display: none;
+        }
 
-@media (max-width: 768px) {
-    .topbar {
-        padding-right: 16px;
-    }
+        @media (max-width: 768px) {
+            .topbar {
+                padding-right: 16px;
+            }
 
-    .mobile-menu-btn {
-        display: inline-flex;
-    }
+            .mobile-menu-btn {
+                display: inline-flex;
+            }
 
             .brand {
                 width: auto;
@@ -1009,7 +1178,7 @@
                                       ->count();
 @endphp
 
-<!-- TOPBAR (KONSISTEN DENGAN KAMAR KOST) -->
+<!-- TOPBAR -->
 <header class="topbar">
     <div class="topbar-left">
         <button type="button" class="mobile-menu-btn" id="mobileSidebarToggle" aria-label="Buka Menu">
@@ -1031,7 +1200,7 @@
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
 <div class="layout">
-    <!-- SIDEBAR PEMILIK (KONSISTEN DENGAN KAMAR KOST) -->
+    <!-- SIDEBAR PEMILIK -->
     <aside class="sidebar" id="ownerSidebar">
         @include('components.sidebar-menu')
     </aside>
@@ -1040,15 +1209,18 @@
     <main class="main">
         <!-- HEADER HALAMAN -->
         <div class="page-header">
-            <div>
+            <div class="page-title-group">
                 <div class="page-title-row">
                     <h1>Reimbursement</h1>
                     <span class="count-chip">{{ $totalCount }} pengajuan</span>
+                    @if($pendingCount > 0)
+                        <span class="count-chip action-needed">{{ $pendingCount }} menunggu ACC</span>
+                    @endif
                     @if($readyToPayCount > 0)
                         <span class="count-chip action-needed">{{ $readyToPayCount }} siap dibayar</span>
                     @endif
                 </div>
-                <p class="subtitle">Periksa pengajuan operasional, verifikasi bukti transaksi, dan perbarui status pembayaran reimbursement.</p>
+                <p class="subtitle">Tinjau pengajuan operasional, verifikasi bukti transaksi, berikan persetujuan, dan konfirmasi pembayaran reimbursement.</p>
             </div>
 
             <div class="date-badge">
@@ -1108,7 +1280,7 @@
             </div>
         @endif
 
-        <!-- RINGKASAN STATISTIK -->
+        <!-- RINGKASAN STATISTIK (5 KARTU) -->
         <div class="stats-grid">
             <div class="stat-card">
                 <div class="stat-top">
@@ -1122,8 +1294,10 @@
                         </svg>
                     </div>
                 </div>
-                <div class="stat-value">{{ number_format($totalCount, 0, ',', '.') }}</div>
-                <div class="stat-sub">Seluruh klaim tercatat</div>
+                <div class="stat-bottom">
+                    <div class="stat-value">{{ number_format($totalCount, 0, ',', '.') }}</div>
+                    <div class="stat-sub">Seluruh klaim tercatat</div>
+                </div>
             </div>
 
             <div class="stat-card">
@@ -1136,8 +1310,10 @@
                         </svg>
                     </div>
                 </div>
-                <div class="stat-value">{{ number_format($pendingCount, 0, ',', '.') }}</div>
-                <div class="stat-sub">Perlu ACC Pemilik</div>
+                <div class="stat-bottom">
+                    <div class="stat-value">{{ number_format($pendingCount, 0, ',', '.') }}</div>
+                    <div class="stat-sub">Perlu ACC Pemilik</div>
+                </div>
             </div>
 
             <div class="stat-card">
@@ -1149,8 +1325,10 @@
                         </svg>
                     </div>
                 </div>
-                <div class="stat-value">{{ number_format($approvedCount, 0, ',', '.') }}</div>
-                <div class="stat-sub">Disetujui Pemilik</div>
+                <div class="stat-bottom">
+                    <div class="stat-value">{{ number_format($approvedCount, 0, ',', '.') }}</div>
+                    <div class="stat-sub">Disetujui Pemilik</div>
+                </div>
             </div>
 
             <div class="stat-card">
@@ -1164,8 +1342,10 @@
                         </svg>
                     </div>
                 </div>
-                <div class="stat-value">{{ number_format($paidCount, 0, ',', '.') }}</div>
-                <div class="stat-sub">Dana telah ditransfer</div>
+                <div class="stat-bottom">
+                    <div class="stat-value">{{ number_format($paidCount, 0, ',', '.') }}</div>
+                    <div class="stat-sub">Dana telah ditransfer</div>
+                </div>
             </div>
 
             <div class="stat-card">
@@ -1178,16 +1358,20 @@
                         </svg>
                     </div>
                 </div>
-                <div class="stat-value">{{ number_format($completedCount, 0, ',', '.') }}</div>
-                <div class="stat-sub">Dikonfirmasi diterima</div>
+                <div class="stat-bottom">
+                    <div class="stat-value">{{ number_format($completedCount, 0, ',', '.') }}</div>
+                    <div class="stat-sub">Dikonfirmasi diterima</div>
+                </div>
             </div>
         </div>
 
-        <!-- TABEL REIMBURSEMENT -->
+        <!-- TABEL DAFTAR PENGAJUAN REIMBURSEMENT -->
         <section class="panel">
             <div class="panel-header">
-                <h2 class="panel-title">Daftar Pengajuan Reimbursement</h2>
-                <span class="panel-meta" id="visibleRowCount">{{ $totalCount }} pengajuan</span>
+                <div class="panel-title-wrap">
+                    <h2 class="panel-title">Daftar Pengajuan Reimbursement</h2>
+                </div>
+                <span class="panel-meta" id="visibleRowCount" data-total="{{ $totalCount }}">{{ $totalCount }} pengajuan</span>
             </div>
 
             @if($totalCount > 0)
@@ -1209,22 +1393,41 @@
                         <option value="Selesai">Selesai</option>
                         <option value="Ditolak">Ditolak</option>
                     </select>
+
+                    <button type="button" id="resetFilterBtn" class="reset-filter-btn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                        <span>Reset</span>
+                    </button>
                 </div>
             @endif
 
             <div class="table-wrap">
                 <table id="ownerReimbursementTable">
+                    <colgroup>
+                        <col class="col-date">
+                        <col class="col-category">
+                        <col class="col-desc">
+                        <col class="col-amount">
+                        <col class="col-receipt">
+                        <col class="col-approval">
+                        <col class="col-payment">
+                        <col class="col-completion">
+                        <col class="col-action">
+                    </colgroup>
                     <thead>
                         <tr>
                             <th>Tanggal Pengajuan</th>
                             <th>Kategori</th>
                             <th>Keterangan</th>
                             <th>Nominal</th>
-                            <th>Bukti</th>
-                            <th>Status Persetujuan</th>
-                            <th>Status Pembayaran</th>
-                            <th>Status Penyelesaian</th>
-                            <th>Aksi</th>
+                            <th class="col-center">Bukti</th>
+                            <th class="col-center">Status Persetujuan</th>
+                            <th class="col-center">Status Pembayaran</th>
+                            <th class="col-center">Status Penyelesaian</th>
+                            <th class="col-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1305,7 +1508,7 @@
 
                             <td class="amount-text">{{ $nominalFormatted }}</td>
 
-                            <td>
+                            <td class="col-center">
                                 <button
                                     type="button"
                                     class="receipt-btn"
@@ -1320,21 +1523,21 @@
                                 </button>
                             </td>
 
-                            <td>
+                            <td class="col-center">
                                 <span class="badge {{ $approvalClass }}">
                                     <span class="badge-dot"></span>
                                     <span>{{ $item->approval_status }}</span>
                                 </span>
                             </td>
 
-                            <td>
+                            <td class="col-center">
                                 <span class="badge {{ $paymentClass }}">
                                     <span class="badge-dot"></span>
                                     <span>{{ $item->payment_status }}</span>
                                 </span>
                             </td>
 
-                            <td>
+                            <td class="col-center">
                                 <span class="badge {{ $completionClass }}">
                                     <span class="badge-dot"></span>
                                     <span>{{ $completionStatus }}</span>
@@ -1419,6 +1622,17 @@
                             </td>
                         </tr>
                     @endforelse
+
+                    @if($totalCount > 0)
+                        <tr id="noFilterMatchRow" class="no-filter-match-row">
+                            <td colspan="9">
+                                <div class="empty-box" style="padding: 38px 24px;">
+                                    <h3 class="empty-title">Tidak Ada Pengajuan yang Sesuai</h3>
+                                    <p class="empty-desc">Coba ubah kata kunci pencarian atau pilih filter status lainnya.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    @endif
                     </tbody>
                 </table>
             </div>
@@ -1466,7 +1680,7 @@
 
             <div style="margin-bottom: 10px;">
                 <div style="font-size: 12px; font-weight: 600; color: var(--slate-500); margin-bottom: 6px;">Keterangan Pengeluaran</div>
-                <div id="detailDescription" style="padding: 11px 13px; background: var(--bg); border: 1px solid var(--slate-200); border-radius: 8px; font-size: 13px; color: var(--slate-800); line-height: 1.5; white-space: pre-line;">-</div>
+                <div id="detailDescription" style="padding: 11px 13px; background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; font-size: 13px; color: var(--slate-800); line-height: 1.5; white-space: pre-line;">-</div>
             </div>
 
             <div class="rejection-hint" id="detailRejectionBox" style="display: none;">
@@ -1487,7 +1701,7 @@
             <h3 id="payModalTitle">Konfirmasi Pembayaran Reimbursement</h3>
             <button type="button" class="modal-close" onclick="closeModal('payConfirmModal')" aria-label="Tutup">&times;</button>
         </div>
-       <form method="POST" action="" id="payConfirmForm" enctype="multipart/form-data">
+        <form method="POST" action="" id="payConfirmForm" enctype="multipart/form-data">
             @csrf
             @method('PUT')
             <div class="modal-body">
@@ -1502,23 +1716,23 @@
                     <div class="summary-row"><span>Keterangan</span><strong id="payDescription" style="max-width: 240px;">-</strong></div>
                 </div>
                 <div class="field" style="margin-top: 18px;">
-    <label for="payment_proof" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--navy);">
-        Bukti Transfer <span style="color: var(--danger);">*</span>
-    </label>
+                    <label for="payment_proof" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--navy);">
+                        Bukti Transfer <span style="color: var(--danger);">*</span>
+                    </label>
 
-    <input
-        type="file"
-        name="payment_proof"
-        id="payment_proof"
-        accept=".jpg,.jpeg,.png,.webp"
-        required
-        style="width: 100%; padding: 11px; border: 1px solid var(--slate-300); border-radius: 8px; background: white; font-size: 12px;"
-    >
+                    <input
+                        type="file"
+                        name="payment_proof"
+                        id="payment_proof"
+                        accept=".jpg,.jpeg,.png,.webp"
+                        required
+                        style="width: 100%; padding: 11px; border: 1px solid var(--slate-300); border-radius: 8px; background: white; font-size: 12px;"
+                    >
 
-    <small style="display: block; margin-top: 7px; color: var(--slate-500); font-size: 11.5px;">
-        Unggah bukti transfer dalam format JPG, PNG, JPEG, atau WEBP. Maksimal 5 MB.
-    </small>
-</div>
+                    <small style="display: block; margin-top: 7px; color: var(--slate-500); font-size: 11.5px;">
+                        Unggah bukti transfer dalam format JPG, PNG, JPEG, atau WEBP. Maksimal 5 MB.
+                    </small>
+                </div>
             </div>
             <div class="modal-foot">
                 <button type="button" class="btn btn-secondary" onclick="closeModal('payConfirmModal')">Batal</button>
@@ -1612,18 +1826,26 @@
             });
         }
 
-        // Pencarian & Filter Tabel Client-Side
+        // Pencarian & Filter Tabel Client-Side dengan Feedback Visual
         const searchInput = document.getElementById('reimbursementSearch');
         const filterSelect = document.getElementById('reimbursementFilter');
+        const resetFilterBtn = document.getElementById('resetFilterBtn');
         const tableBody = document.querySelector('#ownerReimbursementTable tbody');
         const visibleCounter = document.getElementById('visibleRowCount');
+        const noFilterMatchRow = document.getElementById('noFilterMatchRow');
 
         function applyTableFilter() {
             if (!tableBody) return;
             const query = (searchInput ? searchInput.value : '').toLowerCase().trim();
             const status = filterSelect ? filterSelect.value : 'ALL';
+            const isFiltered = query.length > 0 || status !== 'ALL';
             const rows = tableBody.querySelectorAll('tr[data-search]');
+            const totalRows = rows.length;
             let visible = 0;
+
+            if (searchInput) searchInput.classList.toggle('has-value', query.length > 0);
+            if (filterSelect) filterSelect.classList.toggle('has-value', status !== 'ALL');
+            if (resetFilterBtn) resetFilterBtn.classList.toggle('visible', isFiltered);
 
             rows.forEach(function (row) {
                 const matchSearch = !query || row.dataset.search.includes(query);
@@ -1644,13 +1866,27 @@
                 if (showRow) visible++;
             });
 
+            if (noFilterMatchRow) {
+                noFilterMatchRow.style.display = (totalRows > 0 && visible === 0) ? 'table-row' : 'none';
+            }
+
             if (visibleCounter) {
-                visibleCounter.textContent = visible + ' pengajuan';
+                visibleCounter.classList.toggle('is-filtered', isFiltered);
+                visibleCounter.textContent = isFiltered
+                    ? ('Menampilkan ' + visible + ' dari ' + totalRows + ' pengajuan')
+                    : (totalRows + ' pengajuan');
             }
         }
 
         if (searchInput) searchInput.addEventListener('input', applyTableFilter);
         if (filterSelect) filterSelect.addEventListener('change', applyTableFilter);
+        if (resetFilterBtn) {
+            resetFilterBtn.addEventListener('click', function () {
+                if (searchInput) searchInput.value = '';
+                if (filterSelect) filterSelect.value = 'ALL';
+                applyTableFilter();
+            });
+        }
     });
 
     function openModal(id) {

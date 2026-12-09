@@ -971,13 +971,6 @@
 
         <section class="content">
 
-            {{-- BREADCRUMB & PAGE HEADING --}}
-            <nav class="breadcrumb" aria-label="Breadcrumb">
-                <a href="{{ route('dashboard.admin') }}">Dashboard</a>
-                <span>/</span>
-                <span class="current">Pengaduan</span>
-            </nav>
-
             <div class="page-heading">
                 <div>
                     <div class="page-title-row">

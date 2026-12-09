@@ -201,12 +201,12 @@ public function storePengaduan(Request $request)
 }
 
 
-    
 public function pengumuman()
 {
     $tenant = $this->tenant();
 
     $announcements = Announcement::with('creator')
+        ->where('is_active', true)
         ->latest()
         ->paginate(10);
 
