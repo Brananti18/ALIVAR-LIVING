@@ -41,7 +41,7 @@ class ReimbursementController extends Controller
         return back()->with('success', 'Pengajuan reimbursement berhasil dibuat.');
     }
 
-    // Admin menyetujui atau menolak pengajuan
+    // Pemilik menyetujui atau menolak pengajuan
     public function decide(Request $request, Reimbursement $reimbursement)
     {
         $validated = $request->validate([

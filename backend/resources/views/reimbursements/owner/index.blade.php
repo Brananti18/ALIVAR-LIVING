@@ -709,6 +709,38 @@
             background: var(--bg);
         }
 
+        .btn-danger {
+            background: var(--danger);
+            color: #ffffff;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .action-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .modal-textarea {
+            width: 100%;
+            min-height: 92px;
+            padding: 10px 12px;
+            border: 1px solid var(--slate-300);
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--navy);
+            resize: vertical;
+        }
+
+        .modal-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
         .action-note {
             display: inline-flex;
             align-items: center;
@@ -1105,7 +1137,7 @@
                     </div>
                 </div>
                 <div class="stat-value">{{ number_format($pendingCount, 0, ',', '.') }}</div>
-                <div class="stat-sub">Menunggu ACC Admin</div>
+                <div class="stat-sub">Perlu ACC Pemilik</div>
             </div>
 
             <div class="stat-card">
@@ -1118,7 +1150,7 @@
                     </div>
                 </div>
                 <div class="stat-value">{{ number_format($approvedCount, 0, ',', '.') }}</div>
-                <div class="stat-sub">Terverifikasi Admin</div>
+                <div class="stat-sub">Disetujui Pemilik</div>
             </div>
 
             <div class="stat-card">
@@ -1314,7 +1346,12 @@
                                     <button
                                         type="button"
                                         class="btn btn-pay"
-                                        onclick="openPayConfirmModal('{{ route('owner.reimbursements.paid', $item) }}', '{{ e($requesterName) }}', '{{ e($item->category) }}', '{{ $nominalFormatted }}', '{{ e($item->description) }}')"
+                                        data-action="{{ route('owner.reimbursements.paid', $item) }}"
+                                        data-requester="{{ $requesterName }}"
+                                        data-category="{{ $item->category }}"
+                                        data-amount="{{ $nominalFormatted }}"
+                                        data-description="{{ $item->description }}"
+                                        onclick="openPayConfirmModal(this)"
                                     >
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                             <polyline points="20 6 9 17 4 12"/>
@@ -1322,7 +1359,38 @@
                                         <span>Sudah Dibayar</span>
                                     </button>
                                 @elseif($item->approval_status === 'Menunggu')
-                                    <span class="action-note">Menunggu ACC Admin</span>
+                                    <div class="action-group">
+                                        <button
+                                            type="button"
+                                            class="btn btn-pay"
+                                            data-action="{{ route('owner.reimbursements.decide', $item) }}"
+                                            data-requester="{{ $requesterName }}"
+                                            data-category="{{ $item->category }}"
+                                            data-amount="{{ $nominalFormatted }}"
+                                            onclick="openApproveModal(this)"
+                                        >
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                                <polyline points="20 6 9 17 4 12"/>
+                                            </svg>
+                                            <span>ACC</span>
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            class="btn btn-danger"
+                                            data-action="{{ route('owner.reimbursements.decide', $item) }}"
+                                            data-requester="{{ $requesterName }}"
+                                            data-category="{{ $item->category }}"
+                                            data-amount="{{ $nominalFormatted }}"
+                                            onclick="openRejectModal(this)"
+                                        >
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                                <line x1="18" y1="6" x2="6" y2="18"/>
+                                                <line x1="6" y1="6" x2="18" y2="18"/>
+                                            </svg>
+                                            <span>Tolak</span>
+                                        </button>
+                                    </div>
                                 @elseif($item->approval_status === 'Ditolak')
                                     <span class="action-note">Pengajuan Ditolak</span>
                                 @else
@@ -1460,6 +1528,73 @@
     </div>
 </div>
 
+<!-- MODAL 4: KONFIRMASI PERSETUJUAN (ACC) -->
+<div class="modal-overlay" id="approveConfirmModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="approveModalTitle">
+        <div class="modal-head">
+            <h3 id="approveModalTitle">Setujui Pengajuan Reimbursement</h3>
+            <button type="button" class="modal-close" onclick="closeModal('approveConfirmModal')" aria-label="Tutup">&times;</button>
+        </div>
+        <form method="POST" action="" id="approveConfirmForm">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="approval_status" value="Disetujui">
+            <div class="modal-body">
+                <p style="margin: 0 0 14px; font-size: 13.5px; color: var(--slate-600); line-height: 1.5;">
+                    Apakah Anda yakin ingin menyetujui (ACC) pengajuan reimbursement berikut? Setelah disetujui, Anda dapat melanjutkan proses pembayaran dan mengunggah bukti transfer.
+                </p>
+                <div class="summary-box">
+                    <div class="summary-row"><span>Pengaju</span><strong id="approveRequester">-</strong></div>
+                    <div class="summary-row"><span>Kategori</span><strong id="approveCategory">-</strong></div>
+                    <div class="summary-row"><span>Nominal</span><strong id="approveAmount">-</strong></div>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('approveConfirmModal')">Batal</button>
+                <button type="submit" class="btn btn-pay">Ya, Setujui (ACC)</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL 5: KONFIRMASI PENOLAKAN -->
+<div class="modal-overlay" id="rejectConfirmModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="rejectModalTitle">
+        <div class="modal-head">
+            <h3 id="rejectModalTitle">Tolak Pengajuan Reimbursement</h3>
+            <button type="button" class="modal-close" onclick="closeModal('rejectConfirmModal')" aria-label="Tutup">&times;</button>
+        </div>
+        <form method="POST" action="" id="rejectConfirmForm">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="approval_status" value="Ditolak">
+            <div class="modal-body">
+                <div class="summary-box" style="margin-bottom: 14px;">
+                    <div class="summary-row"><span>Pengaju</span><strong id="rejectRequester">-</strong></div>
+                    <div class="summary-row"><span>Kategori</span><strong id="rejectCategory">-</strong></div>
+                    <div class="summary-row"><span>Nominal</span><strong id="rejectAmount">-</strong></div>
+                </div>
+                <div>
+                    <label for="rejectReasonInput" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--navy);">
+                        Alasan Penolakan <span style="color: var(--danger);">*</span>
+                    </label>
+                    <textarea
+                        name="rejection_reason"
+                        id="rejectReasonInput"
+                        class="modal-textarea"
+                        required
+                        placeholder="Tuliskan alasan penolakan dengan jelas..."
+                    ></textarea>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('rejectConfirmModal')">Batal</button>
+                <button type="submit" class="btn btn-danger">Tolak Pengajuan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         // Mobile Sidebar Drawer
@@ -1581,13 +1716,36 @@
         openModal('detailModal');
     }
 
-    function openPayConfirmModal(actionUrl, requester, category, amount, description) {
-        document.getElementById('payConfirmForm').action = actionUrl;
-        document.getElementById('payRequester').textContent = requester;
-        document.getElementById('payCategory').textContent = category;
-        document.getElementById('payAmount').textContent = amount;
-        document.getElementById('payDescription').textContent = description;
+    function openPayConfirmModal(btn) {
+        document.getElementById('payConfirmForm').action = btn.dataset.action;
+        document.getElementById('payRequester').textContent = btn.dataset.requester || '-';
+        document.getElementById('payCategory').textContent = btn.dataset.category || '-';
+        document.getElementById('payAmount').textContent = btn.dataset.amount || '-';
+        document.getElementById('payDescription').textContent = btn.dataset.description || '-';
+        const proofInput = document.getElementById('payment_proof');
+        if (proofInput) proofInput.value = '';
         openModal('payConfirmModal');
+    }
+
+    function openApproveModal(btn) {
+        document.getElementById('approveConfirmForm').action = btn.dataset.action;
+        document.getElementById('approveRequester').textContent = btn.dataset.requester || '-';
+        document.getElementById('approveCategory').textContent = btn.dataset.category || '-';
+        document.getElementById('approveAmount').textContent = btn.dataset.amount || '-';
+        openModal('approveConfirmModal');
+    }
+
+    function openRejectModal(btn) {
+        document.getElementById('rejectConfirmForm').action = btn.dataset.action;
+        document.getElementById('rejectRequester').textContent = btn.dataset.requester || '-';
+        document.getElementById('rejectCategory').textContent = btn.dataset.category || '-';
+        document.getElementById('rejectAmount').textContent = btn.dataset.amount || '-';
+        const reasonInput = document.getElementById('rejectReasonInput');
+        if (reasonInput) reasonInput.value = '';
+        openModal('rejectConfirmModal');
+        setTimeout(function () {
+            if (reasonInput) reasonInput.focus();
+        }, 120);
     }
 
     document.querySelectorAll('.modal-overlay').forEach(function (overlay) {

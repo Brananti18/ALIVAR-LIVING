@@ -1714,7 +1714,7 @@
                     <div>
                         <div class="stat-label">Menunggu Persetujuan</div>
                         <div class="stat-value">{{ number_format($pendingReimbursements, 0, ',', '.') }}</div>
-                        <div class="stat-hint">Perlu tinjauan &amp; keputusan</div>
+                        <div class="stat-hint">Menunggu persetujuan Pemilik</div>
                     </div>
                     <div class="stat-icon amber" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -2055,31 +2055,6 @@ onclick="openDetailModal(this)"
 
                                 <td>
                                     <div class="actions">
-                                        @if($item->approval_status === 'Menunggu')
-                                            <button
-                                                type="button"
-                                                class="btn btn-sm success"
-                                                onclick="openApproveModal('{{ route('admin.reimbursements.decide', $item) }}', '{{ e($adminName) }}', '{{ e($item->category) }}', '{{ $formattedAmount }}')"
-                                            >
-                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                                    <polyline points="20 6 9 17 4 12"/>
-                                                </svg>
-                                                <span>ACC</span>
-                                            </button>
-
-                                            <button
-                                                type="button"
-                                                class="btn btn-sm danger"
-                                                onclick="openRejectModal('{{ route('admin.reimbursements.decide', $item) }}', '{{ e($adminName) }}', '{{ e($item->category) }}', '{{ $formattedAmount }}')"
-                                            >
-                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                                    <line x1="18" y1="6" x2="6" y2="18"/>
-                                                    <line x1="6" y1="6" x2="18" y2="18"/>
-                                                </svg>
-                                                <span>Tolak</span>
-                                            </button>
-                                        @endif
-
                                         @if($item->payment_status === 'Sudah Dibayar')
                                             <button
                                                 type="button"
@@ -2218,75 +2193,7 @@ onclick="openDetailModal(this)"
 </div>
 
 <!-- =========================================================
-     MODAL 3: KONFIRMASI PERSETUJUAN (ACC)
-     ========================================================= -->
-<div class="modal-overlay" id="approveReimbursementModal" aria-hidden="true">
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="approveModalTitle">
-        <div class="modal-head">
-            <h3 id="approveModalTitle">Setujui Pengajuan Reimbursement</h3>
-            <button type="button" class="modal-close-btn" onclick="closeModal('approveReimbursementModal')" aria-label="Tutup">&times;</button>
-        </div>
-        <form method="POST" action="" id="approveModalForm">
-            @csrf
-            @method('PUT')
-            <input type="hidden" name="approval_status" value="Disetujui">
-            <div class="modal-body">
-                <p style="margin: 0 0 14px; font-size: 13.5px; color: var(--text-secondary); line-height: 1.5;">
-                    Apakah Anda yakin ingin menyetujui (ACC) pengajuan reimbursement berikut? Setelah disetujui, pengajuan akan diteruskan ke Pemilik untuk proses pembayaran.
-                </p>
-                <div class="modal-summary-box" style="margin-bottom: 0;">
-                    <div class="summary-row"><span>Pengaju</span><strong id="approveRequester">-</strong></div>
-                    <div class="summary-row"><span>Kategori</span><strong id="approveCategory">-</strong></div>
-                    <div class="summary-row"><span>Nominal</span><strong id="approveAmount">-</strong></div>
-                </div>
-            </div>
-            <div class="modal-foot">
-                <button type="button" class="btn secondary" onclick="closeModal('approveReimbursementModal')">Batal</button>
-                <button type="submit" class="btn success">Ya, Setujui (ACC)</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<!-- =========================================================
-     MODAL 4: KONFIRMASI PENOLAKAN (ALASAN WAJIB DIISI)
-     ========================================================= -->
-<div class="modal-overlay" id="rejectReimbursementModal" aria-hidden="true">
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="rejectModalTitle">
-        <div class="modal-head">
-            <h3 id="rejectModalTitle">Tolak Pengajuan Reimbursement</h3>
-            <button type="button" class="modal-close-btn" onclick="closeModal('rejectReimbursementModal')" aria-label="Tutup">&times;</button>
-        </div>
-        <form method="POST" action="" id="rejectModalForm">
-            @csrf
-            @method('PUT')
-            <input type="hidden" name="approval_status" value="Ditolak">
-            <div class="modal-body">
-                <div class="modal-summary-box">
-                    <div class="summary-row"><span>Pengaju</span><strong id="rejectRequester">-</strong></div>
-                    <div class="summary-row"><span>Kategori</span><strong id="rejectCategory">-</strong></div>
-                    <div class="summary-row"><span>Nominal</span><strong id="rejectAmount">-</strong></div>
-                </div>
-                <div class="field">
-                    <label for="modalRejectionReason">Alasan Penolakan <span class="req-star">*</span></label>
-                    <textarea
-                        name="rejection_reason"
-                        id="modalRejectionReason"
-                        required
-                        placeholder="Tuliskan alasan penolakan dengan jelas (misal: bukti transaksi tidak terbaca atau nominal tidak sesuai)..."
-                    ></textarea>
-                </div>
-            </div>
-            <div class="modal-foot">
-                <button type="button" class="btn secondary" onclick="closeModal('rejectReimbursementModal')">Batal</button>
-                <button type="submit" class="btn danger">Tolak Pengajuan</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<!-- =========================================================
-     MODAL 5: KONFIRMASI STATUS PENYELESAIAN
+     MODAL 3: KONFIRMASI STATUS PENYELESAIAN
      ========================================================= -->
 <div class="modal-overlay" id="completeReimbursementModal" aria-hidden="true">
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="completeModalTitle">
@@ -2658,25 +2565,6 @@ if (btn.dataset.paymentProof) {
 }
 
         openModal('detailReimbursementModal');
-    }
-
-    function openApproveModal(actionUrl, requester, category, amount) {
-        document.getElementById('approveModalForm').action = actionUrl;
-        document.getElementById('approveRequester').textContent = requester;
-        document.getElementById('approveCategory').textContent = category;
-        document.getElementById('approveAmount').textContent = amount;
-        openModal('approveReimbursementModal');
-    }
-
-    function openRejectModal(actionUrl, requester, category, amount) {
-        document.getElementById('rejectModalForm').action = actionUrl;
-        document.getElementById('rejectRequester').textContent = requester;
-        document.getElementById('rejectCategory').textContent = category;
-        document.getElementById('rejectAmount').textContent = amount;
-        const reasonInput = document.getElementById('modalRejectionReason');
-        if (reasonInput) reasonInput.value = '';
-        openModal('rejectReimbursementModal');
-        setTimeout(() => { if (reasonInput) reasonInput.focus(); }, 120);
     }
 
     function openCompleteModal(actionUrl, requester, category, amount, currentStatus) {

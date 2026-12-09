@@ -137,9 +137,6 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/dashboard/admin/reimbursement', [ReimbursementController::class, 'store'])
         ->name('admin.reimbursements.store');
 
-    Route::put('/dashboard/admin/reimbursement/{reimbursement}/keputusan', [ReimbursementController::class, 'decide'])
-        ->name('admin.reimbursements.decide');
-
     Route::put('/dashboard/admin/reimbursement/{reimbursement}/penyelesaian', [ReimbursementController::class, 'complete'])
         ->name('admin.reimbursements.complete');
 
@@ -154,6 +151,9 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 Route::middleware(['auth', 'role:pemilik'])->group(function () {
     Route::get('/dashboard/pemilik/reimbursement', [ReimbursementController::class, 'ownerIndex'])
         ->name('owner.reimbursements.index');
+
+    Route::put('/dashboard/pemilik/reimbursement/{reimbursement}/keputusan', [ReimbursementController::class, 'decide'])
+        ->name('owner.reimbursements.decide');
 
     Route::put('/dashboard/pemilik/reimbursement/{reimbursement}/bayar', [ReimbursementController::class, 'markPaid'])
         ->name('owner.reimbursements.paid');
