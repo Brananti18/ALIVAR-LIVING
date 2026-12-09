@@ -3,257 +3,113 @@
 namespace App\Http\Controllers;
 
 use App\Models\Complaint;
-use App\Models\Tenant;
-use App\Models\Technician;
 use Illuminate\Http\Request;
 
 class ComplaintController extends Controller
 {
-    /**
-     * Daftar pengaduan yang sudah diteruskan Admin
-     * dan menjadi tanggung jawab Owner.
-     */
+   /**
+ * Pemilik melihat seluruh pengaduan dari Penyewa.
+ */
   
 public function ownerIndex()
 {
-    $ownerComplaints = Complaint::whereNotNull('forwarded_at')
-        ->whereHas('room.property', function ($query) {
-            $query->where('user_id', auth()->id());
-        });
+    $ownerComplaints = Complaint::whereHas('room.property', function ($query) {
+        $query->where('user_id', auth()->id());
+    });
+
+    $activeToHandle = (clone $ownerComplaints)
+    ->where('status', '!=', 'selesai')
+    ->count();
 
     $stats = [
         'total' => (clone $ownerComplaints)->count(),
-        'pending' => (clone $ownerComplaints)->where('status', 'pending')->count(),
-        'processing' => (clone $ownerComplaints)->where('status', 'diproses')->count(),
-        'waiting' => (clone $ownerComplaints)->where('status', 'menunggu_konfirmasi')->count(),
-        'completed' => (clone $ownerComplaints)->where('status', 'selesai')->count(),
-        'rejected' => (clone $ownerComplaints)->where('status', 'ditolak')->count(),
+        'proses' => (clone $ownerComplaints)->where('status', 'proses')->count(),
+        'mencari_teknisi' => (clone $ownerComplaints)->where('status', 'mencari teknisi')->count(),
+        'selesai' => (clone $ownerComplaints)->where('status', 'selesai')->count(),
     ];
 
     $complaints = (clone $ownerComplaints)
         ->with([
             'tenant.user',
             'room.property',
-            'technicians',
         ])
         ->latest()
         ->paginate(10);
 
-    $technicians = Technician::where('is_active', true)
-        ->where('availability', 'available')
-        ->orderBy('name')
-        ->get();
-
-    return view('complaints.owner', compact(
-        'complaints',
-        'stats',
-        'technicians'
-    ));
+   return view('complaints.owner', compact(
+    'complaints',
+    'stats',
+    'activeToHandle'
+));
 }
 
 /**
- * Owner memberikan balasan dan memperbarui status.
+ * Pemilik memperbarui status pengaduan.
  */
 public function ownerUpdate(Request $request, Complaint $complaint)
 {
     // Pastikan pengaduan milik Pemilik yang sedang login
     $this->authorizeOwnerComplaint($complaint);
 
-    // Cegah perubahan jika pengaduan sudah selesai
-    if (
-        $complaint->status === 'selesai' ||
-        $complaint->tenant_confirmed_at !== null
-    ) {
-        return back()->with(
-            'error',
-            'Pengaduan sudah dikonfirmasi selesai oleh Penyewa dan tidak dapat diubah lagi.'
-        );
-    }
-
     $data = $request->validate([
-        'owner_reply' => 'required|string|max:2000',
-        'status' => 'required|in:diproses,menunggu_konfirmasi,ditolak',
-        'rejection_reason' => 'nullable|required_if:status,ditolak|string|max:2000',
+        'status' => 'required|in:proses,mencari teknisi,selesai',
     ]);
 
-    if ($data['status'] === 'ditolak' && empty($data['rejection_reason'])) {
-        return back()->withErrors([
-            'rejection_reason' => 'Alasan penolakan wajib diisi.',
-        ])->withInput();
-    }
-
     $complaint->update([
-        'owner_reply' => $data['owner_reply'],
-        'owner_replied_at' => now(),
         'status' => $data['status'],
-        'rejection_reason' => $data['status'] === 'ditolak'
-            ? $data['rejection_reason']
-            : null,
     ]);
 
-    return back()->with('success', 'Pengaduan berhasil diperbarui.');
+    return back()->with(
+        'success',
+        'Status pengaduan berhasil diperbarui.'
+    );
 }
 
-
-/**
- * Owner menugaskan satu atau beberapa teknisi ke pengaduan.
+   /**
+ * Admin memantau seluruh pengaduan dari Penyewa.
  */
-public function assignTechnicians(Request $request, Complaint $complaint)
+public function adminIndex()
 {
-    // Pastikan pengaduan milik Owner yang sedang login
-    $this->authorizeOwnerComplaint($complaint);
+    $adminComplaints = Complaint::query();
 
-    // Pengaduan yang sudah selesai atau ditolak tidak dapat diubah
-    if (
-        $complaint->status === 'selesai' ||
-        $complaint->status === 'ditolak' ||
-        $complaint->tenant_confirmed_at !== null
-    ) {
-        return back()->with(
-            'error',
-            'Pengaduan ini tidak dapat diberi penugasan teknisi.'
-        );
-    }
+    $stats = [
+        'total' => (clone $adminComplaints)->count(),
 
-    $data = $request->validate([
-        'technician_ids' => 'required|array|min:1',
-        'technician_ids.*' => 'required|integer|distinct|exists:technicians,id',
-        'technician_notes' => 'nullable|string|max:2000',
-    ]);
+        'proses' => (clone $adminComplaints)
+            ->where('status', 'proses')
+            ->count(),
 
-    // Pastikan semua teknisi aktif dan tersedia
-    $technicians = Technician::whereIn(
-        'id',
-        $data['technician_ids']
-    )
-        ->where('is_active', true)
-        ->where('availability', 'available')
-        ->get();
+        'mencari_teknisi' => (clone $adminComplaints)
+            ->where('status', 'mencari teknisi')
+            ->count(),
 
-    if ($technicians->count() !== count($data['technician_ids'])) {
-        return back()->with(
-            'error',
-            'Ada teknisi yang sudah tidak aktif atau tidak tersedia. Silakan periksa pilihan teknisi.'
-        );
-    }
+        'selesai' => (clone $adminComplaints)
+            ->where('status', 'selesai')
+            ->count(),
+    ];
 
-    // Simpan penugasan teknisi pada tabel pivot
-    $assignments = [];
+    $complaints = Complaint::with([
+        'tenant',
+        'room.property.user',
+    ])->latest()->paginate(15);
 
-    foreach ($technicians as $technician) {
-        $assignments[$technician->id] = [
-            'assigned_by' => auth()->id(),
-            'status' => 'ditugaskan',
-            'notes' => $data['technician_notes'] ?? null,
-            'assigned_at' => now(),
-        ];
-    }
-
-    $complaint->technicians()->sync($assignments);
-
-    return back()->with(
-        'success',
-        'Teknisi berhasil ditugaskan pada pengaduan.'
-    );
+    return view('complaints.admin', compact(
+        'complaints',
+        'stats'
+    ));
 }
 
-
-    /**
-     * Admin melihat seluruh pengaduan dari penyewa.
-     */
-    public function adminIndex()
-    {
-        $complaints = Complaint::with([
-            'tenant',
-            'room.property.user',
-        ])->latest()->paginate(15);
-
-        return view('complaints.admin', compact('complaints'));
-    }
-
-    /**
-     * Admin memberikan catatan dan meneruskan pengaduan ke Owner.
-     */
-
-public function adminForward(Request $request, Complaint $complaint)
+  /**
+ * Memastikan pengaduan memang milik properti Pemilik yang login.
+ */
+   private function authorizeOwnerComplaint(Complaint $complaint): void
 {
-    // Cegah pengaduan diteruskan lebih dari satu kali
-    if ($complaint->forwarded_at) {
-        return back()->with(
-            'error',
-            'Pengaduan ini sudah pernah diteruskan kepada Pemilik.'
-        );
-    }
+    $belongsToOwner = Complaint::whereKey($complaint->id)
+        ->whereHas('room.property', function ($query) {
+            $query->where('user_id', auth()->id());
+        })
+        ->exists();
 
-    // Cegah pengaduan selesai atau ditolak diteruskan
-    if (in_array($complaint->status, ['selesai', 'ditolak'], true)) {
-        return back()->with(
-            'error',
-            'Pengaduan yang sudah selesai atau ditolak tidak dapat diteruskan.'
-        );
-    }
-
-    $data = $request->validate([
-        'admin_note' => 'nullable|string|max:2000',
-    ]);
-
-    $complaint->update([
-        'admin_note' => $data['admin_note'] ?? null,
-        'forwarded_at' => now(),
-    ]);
-
-    return back()->with(
-        'success',
-        'Pengaduan berhasil diteruskan kepada pemilik properti.'
-    );
+    abort_unless($belongsToOwner, 403);
 }
-
-    /**
-     * Tenant mengonfirmasi bahwa pengaduan sudah selesai.
-     */
-    public function tenantConfirm(Complaint $complaint)
-    {
-        abort_unless(auth()->user()->role === 'user', 403);
-
-        $tenant = Tenant::whereRaw(
-            'LOWER(email) = ?',
-            [strtolower(auth()->user()->email)]
-        )->latest('id')->first();
-
-        abort_unless(
-            $tenant && (int) $complaint->tenant_id === (int) $tenant->id,
-            403
-        );
-
-        abort_unless(
-            $complaint->status === 'menunggu_konfirmasi',
-            403
-        );
-
-        $complaint->update([
-            'status' => 'selesai',
-            'tenant_confirmed_at' => now(),
-        ]);
-
-        return back()->with(
-            'success',
-            'Pengaduan berhasil dikonfirmasi selesai.'
-        );
-    }
-
-    /**
-     * Memastikan pengaduan sudah diteruskan Admin
-     * dan memang milik properti Owner yang login.
-     */
-    private function authorizeOwnerComplaint(Complaint $complaint): void
-    {
-        $belongsToOwner = Complaint::whereKey($complaint->id)
-            ->whereNotNull('forwarded_at')
-            ->whereHas('room.property', function ($query) {
-                $query->where('user_id', auth()->id());
-            })
-            ->exists();
-
-        abort_unless($belongsToOwner, 403);
-    }
 }

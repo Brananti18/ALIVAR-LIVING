@@ -1270,104 +1270,25 @@
             }
         }
 
-        /* DESAIN KARTU TEKNISI */
-.technician-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin-top: 10px;
-}
-
-.technician-option {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 15px;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    background: #fff;
-    cursor: pointer;
-    transition: all .2s ease;
-}
-
-.technician-option:hover {
-    border-color: #93baff;
-    background: #f8fbff;
-}
-
-.technician-option.selected {
-    border-color: #2563eb;
-    background: #eff6ff;
-}
-
-.technician-option input {
-    width: 17px;
-    height: 17px;
-    margin-top: 3px;
-    accent-color: #2563eb;
-    flex-shrink: 0;
-}
-
-.technician-info {
-    min-width: 0;
-    flex: 1;
-}
-
-.technician-name {
-    font-weight: 700;
-    font-size: 14px;
-    color: #1e293b;
-}
-
-.technician-specialization {
-    font-size: 12px;
-    color: #64748b;
-    margin-top: 5px;
-}
-
-.technician-phone {
-    font-size: 12px;
-    color: #64748b;
-    margin-top: 7px;
-}
-
-.technician-selected-count {
-    margin-top: 10px;
-    font-size: 12px;
-    color: #64748b;
-}
-
-@media (max-width: 600px) {
-    .technician-list {
-        grid-template-columns: 1fr;
-    }
-}
     </style>
 </head>
 <body>
 @php
     $total = $stats['total'] ?? 0;
-    $pending = $stats['pending'] ?? 0;
-    $processing = $stats['processing'] ?? 0;
-    $waiting = $stats['waiting'] ?? 0;
-    $completed = $stats['completed'] ?? 0;
-    $rejected = $stats['rejected'] ?? 0;
-    $activeToHandle = $pending + $processing;
+    $proses = $stats['proses'] ?? 0;
+    $mencariTeknisi = $stats['mencari_teknisi'] ?? 0;
+    $selesai = $stats['selesai'] ?? 0;
 
     $statusLabels = [
-        'pending' => 'Baru Masuk',
-        'diproses' => 'Sedang Diproses',
-        'menunggu_konfirmasi' => 'Menunggu Konfirmasi',
+        'proses' => 'Proses',
+        'mencari teknisi' => 'Mencari Teknisi',
         'selesai' => 'Selesai',
-        'ditolak' => 'Ditolak',
     ];
 
     $statusClasses = [
-        'pending' => 'pending',
-        'diproses' => 'progress',
-        'menunggu_konfirmasi' => 'waiting',
+        'proses' => 'progress',
+        'mencari teknisi' => 'waiting',
         'selesai' => 'done',
-        'ditolak' => 'rejected',
     ];
 
     $categories = $complaints->pluck('category')->filter()->unique()->values();
@@ -1464,13 +1385,13 @@
             </div>
         @endif
 
-        <!-- 4 KARTU STATISTIK -->
+             <!-- 4 KARTU STATISTIK -->
         <section class="stats-grid">
             <div class="stat-card" onclick="quickFilterStatus('')">
                 <div class="stat-top">
                     <span class="stat-label">Total Pengaduan</span>
                     <div class="stat-icon slate" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
                         </svg>
                     </div>
@@ -1478,58 +1399,53 @@
                 <div class="stat-value">{{ number_format($total, 0, ',', '.') }}</div>
                 <div class="stat-footer">
                     <span>Seluruh laporan masuk</span>
-                    <span class="stat-pill green">{{ $completed }} selesai</span>
                 </div>
             </div>
 
-            <div class="stat-card" onclick="quickFilterStatus('pending')">
+            <div class="stat-card" onclick="quickFilterStatus('proses')">
                 <div class="stat-top">
-                    <span class="stat-label">Baru Masuk</span>
-                    <div class="stat-icon amber" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"/>
-                            <line x1="12" y1="8" x2="12" y2="12"/>
-                            <line x1="12" y1="16" x2="12.01" y2="16"/>
-                        </svg>
-                    </div>
-                </div>
-                <div class="stat-value">{{ number_format($pending, 0, ',', '.') }}</div>
-                <div class="stat-footer">
-                    <span>Belum direspons</span>
-                    <span class="stat-pill amber">Perlu tinjauan</span>
-                </div>
-            </div>
-
-            <div class="stat-card" onclick="quickFilterStatus('diproses')">
-                <div class="stat-top">
-                    <span class="stat-label">Sedang Diproses</span>
+                    <span class="stat-label">Proses</span>
                     <div class="stat-icon blue" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 6v6l4 2"/>
                         </svg>
                     </div>
                 </div>
-                <div class="stat-value">{{ number_format($processing, 0, ',', '.') }}</div>
+                <div class="stat-value">{{ number_format($proses, 0, ',', '.') }}</div>
                 <div class="stat-footer">
-                    <span>Dalam perbaikan</span>
-                    <span class="stat-pill blue">Aktif ditangani</span>
+                    <span>Pengaduan dalam proses</span>
                 </div>
             </div>
 
-            <div class="stat-card" onclick="quickFilterStatus('menunggu_konfirmasi')">
+            <div class="stat-card" onclick="quickFilterStatus('mencari teknisi')">
                 <div class="stat-top">
-                    <span class="stat-label">Menunggu Konfirmasi</span>
-                    <div class="stat-icon purple" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="10"/>
-                            <polyline points="12 6 12 12 16 14"/>
+                    <span class="stat-label">Mencari Teknisi</span>
+                    <div class="stat-icon amber" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="7"/>
+                            <path d="m20 20-4-4"/>
                         </svg>
                     </div>
                 </div>
-                <div class="stat-value">{{ number_format($waiting, 0, ',', '.') }}</div>
+                <div class="stat-value">{{ number_format($mencariTeknisi, 0, ',', '.') }}</div>
                 <div class="stat-footer">
-                    <span>Selesai ditangani</span>
-                    <span class="stat-pill purple">Menunggu penyewa</span>
+                    <span>Pengaduan mencari teknisi</span>
+                </div>
+            </div>
+
+            <div class="stat-card" onclick="quickFilterStatus('selesai')">
+                <div class="stat-top">
+                    <span class="stat-label">Selesai</span>
+                    <div class="stat-icon purple" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="m5 12 4 4L19 6"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="stat-value">{{ number_format($selesai, 0, ',', '.') }}</div>
+                <div class="stat-footer">
+                    <span>Pengaduan telah selesai</span>
                 </div>
             </div>
         </section>
@@ -1551,14 +1467,12 @@
                         <input type="search" id="complaintSearch" class="search-input" placeholder="Cari nama penyewa, nomor kamar, properti, atau judul pengaduan...">
                     </div>
 
-                    <select id="filterStatus" class="filter-select" aria-label="Filter berdasarkan status">
-                        <option value="">Semua Status</option>
-                        <option value="pending">Baru Masuk</option>
-                        <option value="diproses">Sedang Diproses</option>
-                        <option value="menunggu_konfirmasi">Menunggu Konfirmasi</option>
-                        <option value="selesai">Selesai</option>
-                        <option value="ditolak">Ditolak</option>
-                    </select>
+                  <select id="filterStatus" class="filter-select" aria-label="Filter berdasarkan status">
+    <option value="">Semua Status</option>
+    <option value="proses">Proses</option>
+    <option value="mencari teknisi">Mencari Teknisi</option>
+    <option value="selesai">Selesai</option>
+</select>
 
                     <select id="filterCategory" class="filter-select" aria-label="Filter berdasarkan kategori">
                         <option value="">Semua Kategori</option>
@@ -1605,16 +1519,6 @@
                             $payload = [
                                 'id' => $complaint->id,
                                 'action' => route('owner.complaints.update', $complaint),
-                                'technician_action' => route('owner.complaints.assign-technicians', $complaint),
-'technicians' => $technicians->map(function ($technician) use ($complaint) {
-    return [
-        'id' => $technician->id,
-        'name' => $technician->name,
-        'phone' => $technician->phone,
-        'specialization' => $technician->specialization,
-        'selected' => $complaint->technicians->contains('id', $technician->id),
-    ];
-})->values(),
                                 'tenant_name' => $tenantName,
                                 'room_number' => $roomNumber,
                                 'property_name' => $propertyName,
@@ -1626,14 +1530,6 @@
                                 'status' => $complaint->status,
                                 'status_label' => $statusLabel,
                                 'status_class' => $statusClass,
-                                'admin_note' => $complaint->admin_note ?? '',
-'forwarded_at' => $complaint->forwarded_at?->translatedFormat('d F Y, H:i') . ' WIB',
-                                'owner_reply' => $complaint->owner_reply ?? '',
-                                'owner_replied_at' => $complaint->owner_replied_at?->translatedFormat('d F Y, H:i') . ' WIB',
-                                'has_replied' => (bool) $complaint->owner_replied_at,
-                                'rejection_reason' => $complaint->rejection_reason ?? '',
-                                'tenant_confirmed_at' => $complaint->tenant_confirmed_at?->translatedFormat('d F Y, H:i') . ' WIB',
-                                'has_confirmed' => (bool) $complaint->tenant_confirmed_at,
                             ];
                         @endphp
                         <tr
@@ -1665,15 +1561,7 @@
                                 <div class="title-cell">
                                     <span class="complaint-title">{{ $complaint->title }}</span>
                                     <span class="complaint-excerpt">{{ $complaint->description }}</span>
-                                    @if($complaint->owner_reply)
-                                        <span class="replied-indicator">
-                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                                                <polyline points="9 14 4 9 9 4"/>
-                                                <path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
-                                            </svg>
-                                            Sudah dibalas pemilik
-                                        </span>
-                                    @endif
+                                  
                                 </div>
                             </td>
 
@@ -1720,14 +1608,14 @@
                             <td>
                                 <button
                                     type="button"
-                                    class="btn {{ in_array($complaint->status, ['pending', 'diproses']) ? 'btn-primary' : 'btn-secondary' }}"
+                                    class="btn {{ $complaint->status !== 'selesai' ? 'btn-primary' : 'btn-secondary' }}"
                                     onclick='openComplaintDrawer(@json($payload))'
                                 >
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                                         <circle cx="12" cy="12" r="3"/>
                                     </svg>
-                                    <span>{{ in_array($complaint->status, ['pending', 'diproses']) ? 'Tangani' : 'Detail' }}</span>
+                                  <span>{{ $complaint->status !== 'selesai' ? 'Tangani' : 'Detail' }}</span>
                                 </button>
                             </td>
                         </tr>
@@ -1838,92 +1726,32 @@
             <ul class="timeline" id="drawerTimeline"></ul>
         </div>
 
-        <!-- Form Tindakan Pemilik -->
-        <div id="drawerActionSection">
-            <h4 class="drawer-section-title">Tindakan Pemilik</h4>
-            <div class="action-card">
-                <form id="drawerActionForm" method="POST" action="">
-                    @csrf
-                    @method('PATCH')
+<!-- Form Tindakan Pemilik -->
+<div id="drawerActionSection">
+    <h4 class="drawer-section-title">Tindakan Pemilik</h4>
+    <div class="action-card">
+        <form id="drawerActionForm" method="POST" action="">
+            @csrf
+            @method('PATCH')
 
-                    <div class="field">
-                        <label for="drawerStatusSelect">Ubah Status Pengaduan</label>
-                        <select name="status" id="drawerStatusSelect" required onchange="toggleRejectionField()">
-                            <option value="diproses">Sedang Diproses (Sedang Ditangani)</option>
-                            <option value="menunggu_konfirmasi">Menunggu Konfirmasi Penyewa</option>
-                            <option value="ditolak">Ditolak dengan Alasan</option>
-                        </select>
-                        <span class="field-hint">Pilih <strong>Menunggu Konfirmasi Penyewa</strong> jika perbaikan telah selesai dikerjakan.</span>
-                    </div>
-
-                    <div class="field">
-                        <label for="drawerOwnerReply">Balasan untuk Penyewa <span style="color:var(--danger)">*</span></label>
-                        <textarea
-                            name="owner_reply"
-                            id="drawerOwnerReply"
-                            required
-                            maxlength="2000"
-                            placeholder="Tulis keterangan tindak lanjut, jadwal teknisi, atau informasi penyelesaian untuk penyewa..."
-                        ></textarea>
-                    </div>
-
-                    <div class="field" id="drawerRejectionGroup" style="display: none;">
-                        <label for="drawerRejectionReason">Alasan Penolakan <span style="color:var(--danger)">*</span></label>
-                        <textarea
-                            name="rejection_reason"
-                            id="drawerRejectionReason"
-                            maxlength="2000"
-                            placeholder="Jelaskan alasan mengapa pengaduan ini tidak dapat diproses..."
-                        ></textarea>
-                    </div>
-
-                    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:6px;">
-                        <button type="button" class="btn btn-secondary" onclick="closeComplaintDrawer()">Batal</button>
-                        <button type="button" class="btn btn-primary" onclick="requestConfirmSubmit()">Simpan Perubahan</button>
-                    </div>
-                </form>
+            <div class="field">
+                <label for="drawerStatusSelect">Ubah Status Pengaduan</label>
+              <select name="status" id="drawerStatusSelect" required>
+    <option value="pending">Pending</option>
+    <option value="proses">Proses</option>
+    <option value="mencari teknisi">Mencari Teknisi</option>
+    <option value="selesai">Selesai</option>
+</select>
             </div>
-        </div>
 
-
-        <!-- Form Penugasan Teknisi -->
-        <div id="drawerTechnicianSection" style="margin-top: 20px; display: none;">
-            <h4 class="drawer-section-title">Penugasan Teknisi</h4>
-            <div class="action-card">
-                <form id="drawerTechnicianForm" method="POST" action="">
-                    @csrf
-
-                    <div class="field">
-                        <label>Pilih Teknisi</label>
-                        <div id="drawerTechnicianList" class="technician-list"></div>
-                        <div id="technicianSelectedCount" class="technician-selected-count">
-                            Belum ada teknisi dipilih
-                        </div>
-                    </div>
-
-                    <div class="field">
-                        <label for="drawerTechnicianNotes">Catatan Penugasan</label>
-                        <textarea
-                            name="technician_notes"
-                            id="drawerTechnicianNotes"
-                            maxlength="2000"
-                            placeholder="Contoh: Mohon melakukan pemeriksaan instalasi dan peralatan di kamar penyewa..."
-                        ></textarea>
-                    </div>
-
-                    <div style="display:flex; justify-content:flex-end; margin-top:6px;">
-                        <button type="submit" class="btn btn-primary">
-                            Simpan Penugasan Teknisi
-                        </button>
-                    </div>
-                </form>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:6px;">
+                <button type="button" class="btn btn-secondary" onclick="closeComplaintDrawer()">Batal</button>
+                <button type="button" class="btn btn-primary" onclick="requestConfirmSubmit()">Simpan Perubahan</button>
             </div>
-        </div>
+        </form>
+    </div>
+</div>
 
-        <!-- Info jika sudah Selesai -->
-        <div id="drawerCompletedSection" class="completed-banner" style="display: none;">
-            <strong>Pengaduan Telah Selesai.</strong> Penyewa sudah mengonfirmasi bahwa permasalahan telah diselesaikan.
-        </div>
     </div>
 </aside>
 
@@ -1938,7 +1766,7 @@
         </div>
         <div class="modal-body">
             <p style="margin: 0 0 12px;">
-                Anda akan memperbarui status pengaduan ini menjadi <strong id="confirmStatusPreview" style="color: var(--primary);">-</strong> dan mengirimkan balasan ke penyewa.
+              Anda akan memperbarui status pengaduan ini menjadi <strong id="confirmStatusPreview" style="color: var(--primary);">-</strong>.
             </p>
             <p style="margin: 0; font-size: 12.5px; color: var(--slate-500);">
                 Pastikan isi balasan sudah jelas agar penyewa dapat menindaklanjuti atau mengonfirmasi penyelesaian.
@@ -1987,18 +1815,6 @@
             backdrop.addEventListener('click', function () {
                 sidebar.classList.remove('open');
                 backdrop.classList.remove('show');
-            });
-        }
-
-        // Validasi minimal satu teknisi sebelum form penugasan dikirim.
-        const technicianForm = document.getElementById('drawerTechnicianForm');
-        if (technicianForm) {
-            technicianForm.addEventListener('submit', function (event) {
-                const selected = technicianForm.querySelectorAll('input[name="technician_ids[]"]:checked');
-                if (selected.length === 0) {
-                    event.preventDefault();
-                    alert('Silakan pilih minimal satu teknisi.');
-                }
             });
         }
 
@@ -2066,201 +1882,86 @@
     // =========================================================
     // DRAWER DETAIL & TINDAKAN
     // =========================================================
-    function openComplaintDrawer(data) {
-        document.getElementById('drawerTitle').textContent = data.title || 'Detail Pengaduan';
-        document.getElementById('drawerDate').textContent = 'Diajukan pada ' + (data.created_at || '-');
-        document.getElementById('drawerTenant').textContent = data.tenant_name || '-';
-        document.getElementById('drawerRoomProperty').textContent = (data.room_number || '-') + ' • ' + (data.property_name || '-');
-        document.getElementById('drawerCategory').textContent = data.category || '-';
-        document.getElementById('drawerStatusSummary').textContent = data.status_label || '-';
-        document.getElementById('drawerDescription').textContent = data.description || '-';
+  function openComplaintDrawer(data) {
+    document.getElementById('drawerTitle').textContent = data.title || 'Detail Pengaduan';
+    document.getElementById('drawerDate').textContent = 'Diajukan pada ' + (data.created_at || '-');
+    document.getElementById('drawerTenant').textContent = data.tenant_name || '-';
+    document.getElementById('drawerRoomProperty').textContent =
+        (data.room_number || '-') + ' • ' + (data.property_name || '-');
+    document.getElementById('drawerCategory').textContent = data.category || '-';
+    document.getElementById('drawerStatusSummary').textContent = data.status_label || '-';
+    document.getElementById('drawerDescription').textContent = data.description || '-';
 
-        const badge = document.getElementById('drawerStatusBadge');
-        badge.className = 'badge ' + (data.status_class || 'pending');
-        document.getElementById('drawerStatusText').textContent = data.status_label || '-';
+    const badge = document.getElementById('drawerStatusBadge');
+    badge.className = 'badge ' + (data.status_class || 'progress');
+    document.getElementById('drawerStatusText').textContent = data.status_label || '-';
 
-        // Foto bukti
-        const photoSec = document.getElementById('drawerPhotoSection');
-        if (data.photo_url) {
-            document.getElementById('drawerPhotoImg').src = data.photo_url;
-            document.getElementById('drawerPhotoLink').href = data.photo_url;
-            photoSec.style.display = 'block';
-        } else {
-            photoSec.style.display = 'none';
-        }
+    // Foto bukti
+    const photoSec = document.getElementById('drawerPhotoSection');
 
-        // Bangun timeline riwayat penanganan
-        const timeline = document.getElementById('drawerTimeline');
-        timeline.innerHTML = '';
-
-        // Catatan dan penerusan dari Admin
-if (data.forwarded_at) {
-    const itemAdmin = document.createElement('li');
-    itemAdmin.className = 'timeline-item done';
-
-    let adminHtml =
-        '<div class="timeline-title">Pengaduan diperiksa dan diteruskan oleh Admin</div>' +
-        '<div class="timeline-time">' + escapeHtml(data.forwarded_at) + '</div>';
-
-    if (data.admin_note) {
-        adminHtml +=
-            '<div class="timeline-note">' +
-            '<strong>Catatan Admin:</strong><br>' +
-            escapeHtml(data.admin_note) +
-            '</div>';
+    if (data.photo_url) {
+        document.getElementById('drawerPhotoImg').src = data.photo_url;
+        document.getElementById('drawerPhotoLink').href = data.photo_url;
+        photoSec.style.display = 'block';
+    } else {
+        photoSec.style.display = 'none';
     }
 
-    itemAdmin.innerHTML = adminHtml;
-    timeline.appendChild(itemAdmin);
+    // Riwayat pengaduan
+    const timeline = document.getElementById('drawerTimeline');
+    timeline.innerHTML = '';
+
+    const itemSubmitted = document.createElement('li');
+    itemSubmitted.className = 'timeline-item';
+    itemSubmitted.innerHTML =
+        '<div class="timeline-title">Pengaduan dikirim oleh ' +
+        escapeHtml(data.tenant_name || 'Penyewa') + '</div>' +
+        '<div class="timeline-time">' +
+        escapeHtml(data.created_at || '-') + '</div>';
+
+    timeline.appendChild(itemSubmitted);
+
+    const itemStatus = document.createElement('li');
+    itemStatus.className = 'timeline-item' +
+        (data.status === 'selesai' ? ' done' : '');
+
+    itemStatus.innerHTML =
+        '<div class="timeline-title">Status Pengaduan: ' +
+        escapeHtml(data.status_label || '-') + '</div>';
+
+    timeline.appendChild(itemStatus);
+
+    // Form tindakan Pemilik
+    const actionSec = document.getElementById('drawerActionSection');
+
+    const form = document.getElementById('drawerActionForm');
+    form.action = data.action;
+
+    const statusSelect = document.getElementById('drawerStatusSelect');
+
+ const validStatuses = [
+    'pending',
+    'proses',
+    'mencari teknisi',
+    'selesai'
+];
+
+statusSelect.value = validStatuses.includes(data.status)
+    ? data.status
+    : 'pending';
+
+    document.getElementById('complaintDrawerOverlay').classList.add('open');
+
+    const drawer = document.getElementById('complaintDrawer');
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
 }
-
-        const itemSubmitted = document.createElement('li');
-        itemSubmitted.className = 'timeline-item';
-        itemSubmitted.innerHTML =
-            '<div class="timeline-title">Pengaduan dikirim oleh ' + escapeHtml(data.tenant_name) + '</div>' +
-            '<div class="timeline-time">' + escapeHtml(data.created_at) + '</div>';
-        timeline.appendChild(itemSubmitted);
-
-        if (data.owner_reply) {
-            const itemReply = document.createElement('li');
-            itemReply.className = 'timeline-item' + (data.status === 'ditolak' ? ' rejected' : '');
-            let replyHtml =
-                '<div class="timeline-title">Tanggapan Pemilik (' + escapeHtml(data.status_label) + ')</div>' +
-                '<div class="timeline-time">' + (data.has_replied ? escapeHtml(data.owner_replied_at) : 'Diperbarui oleh pemilik') + '</div>' +
-                '<div class="timeline-note">' + escapeHtml(data.owner_reply) + '</div>';
-
-            if (data.rejection_reason) {
-                replyHtml += '<div class="timeline-note rejected"><strong>Alasan Penolakan:</strong> ' + escapeHtml(data.rejection_reason) + '</div>';
-            }
-            itemReply.innerHTML = replyHtml;
-            timeline.appendChild(itemReply);
-        }
-
-        if (data.status === 'selesai') {
-            const itemDone = document.createElement('li');
-            itemDone.className = 'timeline-item done';
-            itemDone.innerHTML =
-                '<div class="timeline-title">Dikonfirmasi selesai oleh penyewa</div>' +
-                '<div class="timeline-time">' + (data.has_confirmed ? escapeHtml(data.tenant_confirmed_at) : 'Status Selesai') + '</div>';
-            timeline.appendChild(itemDone);
-        }
-
-        // Form tindakan vs banner selesai
-      
-const actionSec = document.getElementById('drawerActionSection');
-const completedSec = document.getElementById('drawerCompletedSection');
-const technicianSec = document.getElementById('drawerTechnicianSection');
-const technicianForm = document.getElementById('drawerTechnicianForm');
-const technicianList = document.getElementById('drawerTechnicianList');
-const technicianSelectedCount = document.getElementById('technicianSelectedCount');
-const technicianNotes = document.getElementById('drawerTechnicianNotes');
-
-const allowedToEdit = ['pending', 'diproses', 'menunggu_konfirmasi', 'ditolak'].includes(data.status);
-const canAssignTechnicians = ['pending', 'diproses', 'menunggu_konfirmasi'].includes(data.status);
-
-// Form penugasan hanya tersedia untuk pengaduan yang masih dapat ditangani.
-technicianSec.style.display = canAssignTechnicians ? 'block' : 'none';
-
-if (canAssignTechnicians) {
-    technicianForm.action = data.technician_action;
-    technicianList.innerHTML = '';
-
-    (data.technicians || []).forEach(function (technician) {
-        const card = document.createElement('label');
-        card.className = 'technician-option';
-
-        const checkbox = document.createElement('input');
-        checkbox.type = 'checkbox';
-        checkbox.name = 'technician_ids[]';
-        checkbox.value = technician.id;
-        checkbox.checked = Boolean(technician.selected);
-
-        const info = document.createElement('div');
-        info.className = 'technician-info';
-
-        const name = document.createElement('div');
-        name.className = 'technician-name';
-        name.textContent = technician.name || 'Teknisi';
-
-        const specialization = document.createElement('div');
-        specialization.className = 'technician-specialization';
-        specialization.textContent = 'Spesialisasi: ' + (technician.specialization || '-');
-
-        const phone = document.createElement('div');
-        phone.className = 'technician-phone';
-        phone.textContent = 'Telepon: ' + (technician.phone || '-');
-
-        info.appendChild(name);
-        info.appendChild(specialization);
-        info.appendChild(phone);
-        card.appendChild(checkbox);
-        card.appendChild(info);
-        technicianList.appendChild(card);
-
-        function updateCard() {
-            card.classList.toggle('selected', checkbox.checked);
-            const selectedCount = technicianList.querySelectorAll('input[name="technician_ids[]"]:checked').length;
-            technicianSelectedCount.textContent = selectedCount > 0
-                ? selectedCount + ' teknisi dipilih'
-                : 'Belum ada teknisi dipilih';
-        }
-
-        checkbox.addEventListener('change', updateCard);
-        updateCard();
-    });
-
-    technicianNotes.value = '';
-}
-
-
-        if (allowedToEdit) {
-            actionSec.style.display = 'block';
-            completedSec.style.display = 'none';
-
-            const form = document.getElementById('drawerActionForm');
-            form.action = data.action;
-
-            const statusSelect = document.getElementById('drawerStatusSelect');
-            if (['diproses', 'menunggu_konfirmasi', 'ditolak'].includes(data.status)) {
-                statusSelect.value = data.status;
-            } else {
-                statusSelect.value = 'diproses';
-            }
-
-            document.getElementById('drawerOwnerReply').value = data.owner_reply || '';
-            document.getElementById('drawerRejectionReason').value = data.rejection_reason || '';
-            toggleRejectionField();
-        } else {
-            actionSec.style.display = 'none';
-            completedSec.style.display = 'block';
-        }
-
-        document.getElementById('complaintDrawerOverlay').classList.add('open');
-        const drawer = document.getElementById('complaintDrawer');
-        drawer.classList.add('open');
-        drawer.setAttribute('aria-hidden', 'false');
-    }
 
     function closeComplaintDrawer() {
         document.getElementById('complaintDrawerOverlay').classList.remove('open');
         const drawer = document.getElementById('complaintDrawer');
         drawer.classList.remove('open');
         drawer.setAttribute('aria-hidden', 'true');
-    }
-
-    function toggleRejectionField() {
-        const statusSelect = document.getElementById('drawerStatusSelect');
-        const group = document.getElementById('drawerRejectionGroup');
-        const input = document.getElementById('drawerRejectionReason');
-        if (!statusSelect || !group || !input) return;
-
-        if (statusSelect.value === 'ditolak') {
-            group.style.display = 'flex';
-            input.required = true;
-        } else {
-            group.style.display = 'none';
-            input.required = false;
-        }
     }
 
     function requestConfirmSubmit() {

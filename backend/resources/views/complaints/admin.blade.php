@@ -530,7 +530,6 @@
 
         /* Status Pengaduan */
         .badge-pending { background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning-border); }
-        .badge-forwarded { background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue-border); }
         .badge-processing { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-border); }
         .badge-waiting { background: var(--orange-bg); color: var(--orange); border: 1px solid var(--orange-border); }
         .badge-completed { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
@@ -888,32 +887,31 @@
 <body>
 @php
     $collection = $complaints->getCollection();
+
     $totalAll = $stats['total'] ?? $complaints->total();
-    $unforwardedCount = $stats['unforwarded'] ?? $collection->filter(fn($c) => is_null($c->forwarded_at) && !in_array($c->status, ['selesai', 'ditolak']))->count();
-    $forwardedCount = $stats['forwarded'] ?? $collection->filter(fn($c) => !is_null($c->forwarded_at))->count();
-    $processingCount = $stats['processing'] ?? $collection->where('status', 'diproses')->count();
-    $waitingCount = $stats['waiting'] ?? $collection->where('status', 'menunggu_konfirmasi')->count();
-    $completedCount = $stats['completed'] ?? $collection->where('status', 'selesai')->count();
-    $rejectedCount = $stats['rejected'] ?? $collection->where('status', 'ditolak')->count();
+    $prosesCount = $stats['proses'] ?? 0;
+    $mencariTeknisiCount = $stats['mencari_teknisi'] ?? 0;
+    $completedCount = $stats['selesai'] ?? 0;
 
     $statusLabels = [
-        'pending' => 'Menunggu',
-        'diproses' => 'Diproses',
-        'menunggu_konfirmasi' => 'Menunggu Konfirmasi',
+        'proses' => 'Proses',
+        'mencari teknisi' => 'Mencari Teknisi',
         'selesai' => 'Selesai',
-        'ditolak' => 'Ditolak',
     ];
 
     $statusClasses = [
-        'pending' => 'badge-pending',
-        'diproses' => 'badge-processing',
-        'menunggu_konfirmasi' => 'badge-waiting',
+        'proses' => 'badge-processing',
+        'mencari teknisi' => 'badge-waiting',
         'selesai' => 'badge-completed',
-        'ditolak' => 'badge-rejected',
     ];
 
     $categories = $collection->pluck('category')->filter()->unique()->values();
-    $propertiesList = $collection->map(fn($c) => $c->room?->property?->name ?? $c->room?->property?->nama_properti)->filter()->unique()->values();
+
+    $propertiesList = $collection
+        ->map(fn($c) => $c->room?->property?->name ?? $c->room?->property?->nama_properti)
+        ->filter()
+        ->unique()
+        ->values();
 @endphp
 
 <div class="app">
@@ -984,14 +982,9 @@
                 <div>
                     <div class="page-title-row">
                         <h1>Pengaduan Penyewa</h1>
-                        @if($unforwardedCount > 0)
-                            <span class="header-pill">
-                                <span class="header-pill-dot"></span>
-                                {{ $unforwardedCount }} menunggu tindakan Admin
-                            </span>
-                        @endif
+                      
                     </div>
-                    <p>Periksa laporan keluhan penyewa, tambahkan catatan verifikasi, teruskan ke Pemilik Properti, dan pantau progres hingga selesai.</p>
+                    <p>Pantau seluruh pengaduan Penyewa dan perkembangan status penanganan yang diperbarui oleh Pemilik Properti.</p>
                 </div>
 
                 <div class="header-meta">
@@ -1050,113 +1043,69 @@
                 </div>
             @endif
 
-            {{-- 7 KARTU STATISTIK PENGADUAN --}}
-            <section class="stats-grid">
-                <article class="stat-card" onclick="applyQuickFilter('all')">
-                    <div class="stat-top">
-                        <span class="stat-label">Total Pengaduan</span>
-                        <div class="stat-icon slate">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M21 15a4 4 0 0 1-4 4H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="stat-value">{{ number_format($totalAll, 0, ',', '.') }}</div>
-                    <div class="stat-note">Seluruh laporan masuk sistem</div>
-                </article>
+          {{-- 4 KARTU STATISTIK PENGADUAN --}}
+<section class="stats-grid">
+    <article class="stat-card" onclick="applyQuickFilter('all')">
+        <div class="stat-top">
+            <span class="stat-label">Total Pengaduan</span>
+            <div class="stat-icon slate">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a4 4 0 0 1-4 4H7l-4 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/>
+                </svg>
+            </div>
+        </div>
+        <div class="stat-value">{{ number_format($totalAll, 0, ',', '.') }}</div>
+        <div class="stat-note">Seluruh pengaduan yang masuk</div>
+    </article>
 
-                <article class="stat-card" onclick="applyQuickFilter('unforwarded')">
-                    <div class="stat-top">
-                        <span class="stat-label">Menunggu Tindakan Admin</span>
-                        <div class="stat-icon amber">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="10"/>
-                                <line x1="12" y1="8" x2="12" y2="12"/>
-                                <line x1="12" y1="16" x2="12.01" y2="16"/>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="stat-value">{{ number_format($unforwardedCount, 0, ',', '.') }}</div>
-                    <div class="stat-note">Belum diteruskan ke Pemilik</div>
-                </article>
+    <article class="stat-card" onclick="applyQuickFilter('proses')">
+        <div class="stat-top">
+            <span class="stat-label">Proses</span>
+            <div class="stat-icon purple">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                </svg>
+            </div>
+        </div>
+        <div class="stat-value">{{ number_format($prosesCount, 0, ',', '.') }}</div>
+        <div class="stat-note">Pengaduan sedang ditangani</div>
+    </article>
 
-                <article class="stat-card" onclick="applyQuickFilter('forwarded')">
-                    <div class="stat-top">
-                        <span class="stat-label">Sudah Diteruskan ke Pemilik</span>
-                        <div class="stat-icon blue">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="22" y1="2" x2="11" y2="13"/>
-                                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="stat-value">{{ number_format($forwardedCount, 0, ',', '.') }}</div>
-                    <div class="stat-note">Telah dikirim ke Pemilik Properti</div>
-                </article>
+    <article class="stat-card" onclick="applyQuickFilter('mencari teknisi')">
+        <div class="stat-top">
+            <span class="stat-label">Mencari Teknisi</span>
+            <div class="stat-icon amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/>
+                    <path d="m21 21-4.35-4.35"/>
+                </svg>
+            </div>
+        </div>
+        <div class="stat-value">{{ number_format($mencariTeknisiCount, 0, ',', '.') }}</div>
+        <div class="stat-note">Pemilik sedang mencari teknisi</div>
+    </article>
 
-                <article class="stat-card" onclick="applyQuickFilter('diproses')">
-                    <div class="stat-top">
-                        <span class="stat-label">Sedang Diproses</span>
-                        <div class="stat-icon purple">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="stat-value">{{ number_format($processingCount, 0, ',', '.') }}</div>
-                    <div class="stat-note">Dalam tahap perbaikan Pemilik</div>
-                </article>
-
-                <article class="stat-card" onclick="applyQuickFilter('menunggu_konfirmasi')">
-                    <div class="stat-top">
-                        <span class="stat-label">Menunggu Konfirmasi Penyewa</span>
-                        <div class="stat-icon orange">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="10"/>
-                                <polyline points="12 6 12 12 16 14"/>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="stat-value">{{ number_format($waitingCount, 0, ',', '.') }}</div>
-                    <div class="stat-note">Menunggu verifikasi penyewa</div>
-                </article>
-
-                <article class="stat-card" onclick="applyQuickFilter('selesai')">
-                    <div class="stat-top">
-                        <span class="stat-label">Selesai</span>
-                        <div class="stat-icon green">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                                <polyline points="22 4 12 14.01 9 11.01"/>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="stat-value">{{ number_format($completedCount, 0, ',', '.') }}</div>
-                    <div class="stat-note">Telah dikonfirmasi selesai</div>
-                </article>
-
-                <article class="stat-card" onclick="applyQuickFilter('ditolak')">
-                    <div class="stat-top">
-                        <span class="stat-label">Ditolak</span>
-                        <div class="stat-icon red">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="10"/>
-                                <line x1="15" y1="9" x2="9" y2="15"/>
-                                <line x1="9" y1="9" x2="15" y2="15"/>
-                            </svg>
-                        </div>
-                    </div>
-                    <div class="stat-value">{{ number_format($rejectedCount, 0, ',', '.') }}</div>
-                    <div class="stat-note">Laporan tidak dapat diproses</div>
-                </article>
-            </section>
+    <article class="stat-card" onclick="applyQuickFilter('selesai')">
+        <div class="stat-top">
+            <span class="stat-label">Selesai</span>
+            <div class="stat-icon green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+            </div>
+        </div>
+        <div class="stat-value">{{ number_format($completedCount, 0, ',', '.') }}</div>
+        <div class="stat-note">Pengaduan telah selesai</div>
+    </article>
+</section>
 
             {{-- PANEL DAFTAR PENGADUAN --}}
             <section class="panel">
                 <div class="panel-head">
                     <div>
                         <h2>Daftar Pengaduan</h2>
-                        <p>Pantau seluruh pengaduan penyewa, status penanganan, serta penerusan kepada Pemilik Properti.</p>
+                        <p>Pantau seluruh pengaduan Penyewa dan status penanganan yang diperbarui oleh Pemilik Properti.</p>
                     </div>
                     <span class="result-badge" id="visibleCountBadge">{{ $complaints->count() }} dari {{ $complaints->total() }} pengaduan</span>
                 </div>
@@ -1171,16 +1120,12 @@
                             <input type="search" id="searchInput" class="search-input" placeholder="Cari judul, deskripsi, nama penyewa, kamar, atau properti...">
                         </div>
 
-                        <select id="statusFilter" class="filter-select" aria-label="Filter Status">
-                            <option value="">Semua Status</option>
-                            <option value="unforwarded">Menunggu Tindakan Admin</option>
-                            <option value="forwarded">Sudah Diteruskan</option>
-                            <option value="pending">Status: Menunggu</option>
-                            <option value="diproses">Status: Diproses</option>
-                            <option value="menunggu_konfirmasi">Status: Menunggu Konfirmasi</option>
-                            <option value="selesai">Status: Selesai</option>
-                            <option value="ditolak">Status: Ditolak</option>
-                        </select>
+                      <select id="statusFilter" class="filter-select" aria-label="Filter Status">
+    <option value="">Semua Status</option>
+    <option value="proses">Proses</option>
+    <option value="mencari teknisi">Mencari Teknisi</option>
+    <option value="selesai">Selesai</option>
+</select>
 
                         <select id="categoryFilter" class="filter-select" aria-label="Filter Kategori">
                             <option value="">Semua Kategori</option>
@@ -1206,64 +1151,50 @@
                 <div class="table-wrapper">
                     <table>
                         <thead>
-                            <tr>
-                                <th>No.</th>
-                                <th>Informasi Pengaduan</th>
-                                <th>Penyewa</th>
-                                <th>Properti / Kamar</th>
-                                <th>Tanggal Pengaduan</th>
-                                <th>Status Pengaduan</th>
-                                <th>Status Penerusan ke Pemilik</th>
-                                <th>Aksi</th>
-                            </tr>
+                          <tr>
+    <th>No.</th>
+    <th>Informasi Pengaduan</th>
+    <th>Penyewa</th>
+    <th>Properti / Kamar</th>
+    <th>Tanggal Pengaduan</th>
+    <th>Status Pengaduan</th>
+    <th>Aksi</th>
+</tr>
                         </thead>
 
                         <tbody id="complaintsTableBody">
                         @forelse($complaints as $complaint)
-                            @php
-                                $tenantName = $complaint->tenant->name ?? $complaint->tenant->user->name ?? 'Penyewa';
-                                $tenantEmail = $complaint->tenant->email ?? $complaint->tenant->user->email ?? '-';
-                                $propertyName = $complaint->room->property->name ?? $complaint->room->property->nama_properti ?? '-';
-                                $roomNumber = $complaint->room->room_number ?? $complaint->room->name ?? $complaint->room->nama_kamar ?? '-';
-                                $ownerName = $complaint->room->property->user->name ?? '-';
-                                $photoUrl = $complaint->photo_path ? asset('storage/' . $complaint->photo_path) : '';
-                                $statusLabel = $statusLabels[$complaint->status] ?? ucfirst($complaint->status);
-                                $statusClass = $statusClasses[$complaint->status] ?? 'badge-pending';
-                                $isForwarded = !is_null($complaint->forwarded_at);
-                                $canForward = !$isForwarded && !in_array($complaint->status, ['selesai', 'ditolak'], true);
+                          @php
+    $tenantName = $complaint->tenant->name ?? $complaint->tenant->user->name ?? 'Penyewa';
+    $tenantEmail = $complaint->tenant->email ?? $complaint->tenant->user->email ?? '-';
+    $propertyName = $complaint->room->property->name ?? $complaint->room->property->nama_properti ?? '-';
+    $roomNumber = $complaint->room->room_number ?? $complaint->room->name ?? $complaint->room->nama_kamar ?? '-';
+    $ownerName = $complaint->room->property->user->name ?? '-';
+    $photoUrl = $complaint->photo_path ? asset('storage/' . $complaint->photo_path) : '';
+    $statusLabel = $statusLabels[$complaint->status] ?? ucfirst($complaint->status);
+    $statusClass = $statusClasses[$complaint->status] ?? 'badge-pending';
 
-                                $detailPayload = [
-                                    'id' => $complaint->id,
-                                    'forward_url' => route('admin.complaints.forward', $complaint),
-                                    'can_forward' => $canForward,
-                                    'is_forwarded' => $isForwarded,
-                                    'title' => $complaint->title,
-                                    'category' => ucfirst($complaint->category ?? 'Umum'),
-                                    'description' => $complaint->description,
-                                    'photo_url' => $photoUrl,
-                                    'tenant_name' => $tenantName,
-                                    'tenant_email' => $tenantEmail,
-                                    'property_name' => $propertyName,
-                                    'room_number' => $roomNumber,
-                                    'owner_name' => $ownerName,
-                                    'created_at' => $complaint->created_at?->translatedFormat('d F Y, H:i') . ' WIB',
-                                    'status' => $complaint->status,
-                                    'status_label' => $statusLabel,
-                                    'status_class' => $statusClass,
-                                    'admin_note' => $complaint->admin_note ?? '',
-                                    'forwarded_at' => $complaint->forwarded_at?->translatedFormat('d F Y, H:i') . ' WIB',
-                                    'owner_reply' => $complaint->owner_reply ?? '',
-                                    'owner_replied_at' => $complaint->owner_replied_at?->translatedFormat('d F Y, H:i') . ' WIB',
-                                    'rejection_reason' => $complaint->rejection_reason ?? '',
-                                    'tenant_confirmed_at' => $complaint->tenant_confirmed_at?->translatedFormat('d F Y, H:i') . ' WIB',
-                                ];
-                            @endphp
+    $detailPayload = [
+        'id' => $complaint->id,
+        'title' => $complaint->title,
+        'category' => ucfirst($complaint->category ?? 'Umum'),
+        'description' => $complaint->description,
+        'photo_url' => $photoUrl,
+        'tenant_name' => $tenantName,
+        'tenant_email' => $tenantEmail,
+        'property_name' => $propertyName,
+        'room_number' => $roomNumber,
+        'owner_name' => $ownerName,
+        'created_at' => $complaint->created_at?->translatedFormat('d F Y, H:i') . ' WIB',
+        'status' => $complaint->status,
+        'status_label' => $statusLabel,
+        'status_class' => $statusClass,
+    ];
+@endphp
 
                             <tr
                                 data-search="{{ strtolower($complaint->title . ' ' . $complaint->description . ' ' . $tenantName . ' ' . $tenantEmail . ' ' . $propertyName . ' ' . $roomNumber . ' ' . $ownerName) }}"
                                 data-status="{{ $complaint->status }}"
-                                data-forwarded="{{ $isForwarded ? '1' : '0' }}"
-                                data-can-forward="{{ $canForward ? '1' : '0' }}"
                                 data-category="{{ strtolower($complaint->category ?? '') }}"
                                 data-property="{{ strtolower($propertyName) }}"
                                 data-timestamp="{{ $complaint->created_at?->timestamp ?? 0 }}"
@@ -1328,25 +1259,7 @@
                                 </td>
 
                                 {{-- 7. STATUS PENERUSAN KE PEMILIK --}}
-                                <td>
-                                    <div class="forward-status-box">
-                                        @if($isForwarded)
-                                            <span class="badge badge-forwarded">Sudah Diteruskan</span>
-                                            <span class="forward-time">{{ $complaint->forwarded_at->format('d/m/Y H:i') }} WIB</span>
-                                            @if($complaint->admin_note)
-                                                <span class="forward-note-preview" title="{{ $complaint->admin_note }}">
-                                                    Catatan: {{ $complaint->admin_note }}
-                                                </span>
-                                            @endif
-                                        @elseif(in_array($complaint->status, ['selesai', 'ditolak'], true))
-                                            <span class="badge {{ $statusClass }}">{{ $statusLabel }}</span>
-                                        @else
-                                            <span class="badge badge-pending">Belum Diteruskan</span>
-                                            <span class="forward-time">Menunggu verifikasi Admin</span>
-                                        @endif
-                                    </div>
-                                </td>
-
+                               
                                 {{-- 8. AKSI --}}
                                 <td>
                                     <div class="action-group">
@@ -1358,21 +1271,12 @@
                                             <span>Lihat Detail</span>
                                         </button>
 
-                                        @if($canForward)
-                                            <button type="button" class="btn btn-primary" onclick='openDetailDrawer(@json($detailPayload), true)'>
-                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                    <line x1="22" y1="2" x2="11" y2="13"/>
-                                                    <polygon points="22 2 15 22 11 13 2 9 22 2"/>
-                                                </svg>
-                                                <span>Teruskan</span>
-                                            </button>
-                                        @endif
                                     </div>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8">
+                                <td colspan="7">
                                     <div class="empty-state">
                                         <div class="empty-icon">
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1437,14 +1341,15 @@
     <div class="drawer-body">
         {{-- Ringkasan Informasi --}}
         <div class="info-grid">
-            <div class="info-item">
-                <span>Nama Penyewa</span>
-                <strong id="drawerTenant">-</strong>
-            </div>
-            <div class="info-item">
-                <span>Properti &amp; Nomor Kamar</span>
-                <strong id="drawerPropertyRoom">-</strong>
-            </div>
+    <div class="info-item">
+        <span>Nama Penyewa</span>
+        <strong id="drawerTenant">-</strong>
+    </div>
+
+    <div class="info-item">
+        <span>Properti &amp; Nomor Kamar</span>
+        <strong id="drawerPropertyRoom">-</strong>
+    </div>
             <div class="info-item">
                 <span>Pemilik Properti</span>
                 <strong id="drawerOwner">-</strong>
@@ -1456,10 +1361,6 @@
             <div class="info-item">
                 <span>Status Pengaduan</span>
                 <strong id="drawerStatusText">-</strong>
-            </div>
-            <div class="info-item">
-                <span>Status Penerusan</span>
-                <strong id="drawerForwardText">-</strong>
             </div>
         </div>
 
@@ -1481,96 +1382,16 @@
             </div>
         </div>
 
-        {{-- Catatan Admin & Tanggapan Pemilik --}}
-        <div id="drawerNotesSection" style="display: none;">
-            <h4 class="drawer-section-title">Catatan Admin &amp; Tanggapan Pemilik</h4>
-            <div style="display:flex; flex-direction:column; gap:10px;">
-                <div id="drawerAdminNoteCard" class="timeline-note" style="display: none; margin-top:0;">
-                    <strong>Catatan Admin:</strong>
-                    <div id="drawerAdminNoteText" style="margin-top:4px; white-space:pre-line;"></div>
-                </div>
-                <div id="drawerOwnerReplyCard" class="timeline-note owner" style="display: none; margin-top:0;">
-                    <strong>Tanggapan Pemilik Properti:</strong>
-                    <div id="drawerOwnerReplyText" style="margin-top:4px; white-space:pre-line;"></div>
-                </div>
-                <div id="drawerRejectionCard" class="timeline-note rejected" style="display: none; margin-top:0;">
-                    <strong>Alasan Penolakan:</strong>
-                    <div id="drawerRejectionText" style="margin-top:4px; white-space:pre-line;"></div>
-                </div>
-            </div>
-        </div>
-
         {{-- Riwayat Perubahan Status --}}
         <div>
             <h4 class="drawer-section-title">Riwayat Perubahan Status</h4>
             <ul class="timeline" id="drawerTimeline"></ul>
         </div>
 
-        {{-- Form Penerusan Pengaduan kepada Pemilik --}}
-        <div id="drawerForwardFormSection" style="display: none;">
-            <h4 class="drawer-section-title">Tindakan Admin — Teruskan ke Pemilik</h4>
-            <div class="forward-box">
-                <form id="drawerForwardForm" method="POST" action="">
-                    @csrf
-                    @method('PATCH')
-
-                    <label for="drawerAdminNoteInput">Catatan Admin untuk Pemilik Properti (Opsional)</label>
-                    <textarea
-                        id="drawerAdminNoteInput"
-                        name="admin_note"
-                        maxlength="2000"
-                        placeholder="Tambahkan hasil verifikasi awal atau arahan penanganan untuk Pemilik Properti..."
-                    >{{ old('admin_note') }}</textarea>
-
-                    <div style="display:flex; justify-content:flex-end; gap:10px;">
-                        <button type="button" class="btn btn-secondary" onclick="closeDetailDrawer()">Tutup</button>
-                        <button type="button" class="btn btn-primary" onclick="openForwardConfirmModal()">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <line x1="22" y1="2" x2="11" y2="13"/>
-                                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
-                            </svg>
-                            <span>Teruskan ke Pemilik</span>
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        {{-- Banner Status jika sudah diteruskan / selesai / ditolak --}}
+        {{-- Informasi Pemantauan Status Pengaduan --}}
         <div id="drawerStatusBanner" class="status-info-banner" style="display: none;"></div>
     </div>
 </aside>
-
-{{-- =========================================================
-     MODAL KONFIRMASI PENERUSAN PENGADUAN
-     ========================================================= --}}
-<div id="forwardModal" class="modal-overlay" aria-hidden="true">
-    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="forwardModalTitle">
-        <div class="modal-head">
-            <h3 id="forwardModalTitle">Konfirmasi Penerusan Pengaduan</h3>
-            <button type="button" class="drawer-close" onclick="closeModal('forwardModal')" aria-label="Tutup">&times;</button>
-        </div>
-
-        <div class="modal-body">
-            <div class="modal-summary-box">
-                <div style="font-size:11.5px; color:var(--slate-500); margin-bottom:2px;">Pengaduan yang akan diteruskan:</div>
-                <strong id="confirmComplaintTitle">-</strong>
-                <div style="font-size:12px; color:var(--slate-600); margin-top:4px;">
-                    Tujuan Pemilik: <strong id="confirmOwnerName">-</strong>
-                </div>
-            </div>
-
-            <p>
-                Apakah Anda yakin ingin meneruskan pengaduan ini kepada Pemilik Properti? Setelah diteruskan, Pemilik dapat melihat detail pengaduan, catatan Admin, serta menindaklanjuti laporan penyewa.
-            </p>
-        </div>
-
-        <div class="modal-foot">
-            <button type="button" id="cancelForward" class="btn btn-secondary" onclick="closeModal('forwardModal')">Batal</button>
-            <button type="button" id="confirmForward" class="btn btn-primary" onclick="submitForwardForm()">Ya, Teruskan Sekarang</button>
-        </div>
-    </div>
-</div>
 
 {{-- =========================================================
      MODAL LIGHTBOX FOTO BUKTI
@@ -1650,14 +1471,11 @@
             const matchCat = !catVal || row.dataset.category === catVal;
             const matchProp = !propVal || row.dataset.property === propVal;
 
-            let matchStatus = true;
-            if (statusVal === 'unforwarded') {
-                matchStatus = row.dataset.canForward === '1';
-            } else if (statusVal === 'forwarded') {
-                matchStatus = row.dataset.forwarded === '1';
-            } else if (statusVal) {
-                matchStatus = row.dataset.status === statusVal;
-            }
+           let matchStatus = true;
+
+if (statusVal) {
+    matchStatus = row.dataset.status === statusVal;
+}
 
             const show = matchSearch && matchCat && matchProp && matchStatus;
             row.style.display = show ? '' : 'none';
@@ -1693,153 +1511,75 @@
     propertyFilter?.addEventListener('change', filterAndSortTable);
     sortDateSelect?.addEventListener('change', filterAndSortTable);
 
-    // Slide-Over Detail Drawer
-    function openDetailDrawer(data, focusForward = false) {
-        activeComplaintPayload = data;
+   
+// Slide-Over Detail Drawer
+function openDetailDrawer(data) {
+    activeComplaintPayload = data;
 
-        document.getElementById('drawerTitle').textContent = data.title || 'Detail Pengaduan';
-        document.getElementById('drawerSubmittedAt').textContent = 'Diajukan pada ' + (data.created_at || '-');
-        document.getElementById('drawerTenant').textContent = (data.tenant_name || '-') + ' (' + (data.tenant_email || '-') + ')';
-        document.getElementById('drawerPropertyRoom').textContent = (data.property_name || '-') + ' • Kamar ' + (data.room_number || '-');
-        document.getElementById('drawerOwner').textContent = data.owner_name || '-';
-        document.getElementById('drawerCategory').textContent = data.category || '-';
-        document.getElementById('drawerStatusText').textContent = data.status_label || '-';
-        document.getElementById('drawerForwardText').textContent = data.is_forwarded
-            ? 'Sudah Diteruskan (' + data.forwarded_at + ')'
-            : (['selesai', 'ditolak'].includes(data.status) ? data.status_label : 'Belum Diteruskan');
-        document.getElementById('drawerDescription').textContent = data.description || '-';
+    document.getElementById('drawerTitle').textContent = data.title || 'Detail Pengaduan';
+    document.getElementById('drawerSubmittedAt').textContent = 'Diajukan pada ' + (data.created_at || '-');
+    document.getElementById('drawerTenant').textContent = (data.tenant_name || '-') + ' (' + (data.tenant_email || '-') + ')';
+    document.getElementById('drawerPropertyRoom').textContent = (data.property_name || '-') + ' • Kamar ' + (data.room_number || '-');
+    document.getElementById('drawerOwner').textContent = data.owner_name || '-';
+    document.getElementById('drawerCategory').textContent = data.category || '-';
+    document.getElementById('drawerStatusText').textContent = data.status_label || '-';
+    document.getElementById('drawerDescription').textContent = data.description || '-';
 
-        const statusBadge = document.getElementById('drawerStatusBadge');
-        statusBadge.className = 'badge ' + (data.status_class || 'badge-pending');
-        statusBadge.textContent = data.status_label || 'Menunggu';
+    const statusBadge = document.getElementById('drawerStatusBadge');
+    statusBadge.className = 'badge ' + (data.status_class || 'badge-pending');
+    statusBadge.textContent = data.status_label || '-';
 
-        // Foto bukti
-        const photoSec = document.getElementById('drawerPhotoSection');
-        if (data.photo_url) {
-            document.getElementById('drawerPhotoImg').src = data.photo_url;
-            document.getElementById('drawerPhotoLink').href = data.photo_url;
-            photoSec.style.display = 'block';
-        } else {
-            photoSec.style.display = 'none';
-        }
+    // Foto bukti
+    const photoSec = document.getElementById('drawerPhotoSection');
 
-        // Catatan Admin & Tanggapan Pemilik
-        const notesSec = document.getElementById('drawerNotesSection');
-        const adminNoteCard = document.getElementById('drawerAdminNoteCard');
-        const ownerReplyCard = document.getElementById('drawerOwnerReplyCard');
-        const rejectionCard = document.getElementById('drawerRejectionCard');
-
-        adminNoteCard.style.display = data.admin_note ? 'block' : 'none';
-        if (data.admin_note) document.getElementById('drawerAdminNoteText').textContent = data.admin_note;
-
-        ownerReplyCard.style.display = data.owner_reply ? 'block' : 'none';
-        if (data.owner_reply) document.getElementById('drawerOwnerReplyText').textContent = data.owner_reply;
-
-        rejectionCard.style.display = data.rejection_reason ? 'block' : 'none';
-        if (data.rejection_reason) document.getElementById('drawerRejectionText').textContent = data.rejection_reason;
-
-        notesSec.style.display = (data.admin_note || data.owner_reply || data.rejection_reason) ? 'block' : 'none';
-
-        // Riwayat Perubahan Status
-        const timeline = document.getElementById('drawerTimeline');
-        timeline.innerHTML = '';
-
-        const stepCreated = document.createElement('li');
-        stepCreated.className = 'timeline-item';
-        stepCreated.innerHTML =
-            '<div class="timeline-title">Pengaduan dibuat oleh Penyewa (' + escapeHtml(data.tenant_name) + ')</div>' +
-            '<div class="timeline-time">' + escapeHtml(data.created_at) + '</div>';
-        timeline.appendChild(stepCreated);
-
-        if (data.is_forwarded) {
-            const stepForwarded = document.createElement('li');
-            stepForwarded.className = 'timeline-item';
-            stepForwarded.innerHTML =
-                '<div class="timeline-title">Diteruskan oleh Admin kepada Pemilik (' + escapeHtml(data.owner_name) + ')</div>' +
-                '<div class="timeline-time">' + escapeHtml(data.forwarded_at) + '</div>';
-            timeline.appendChild(stepForwarded);
-        }
-
-        if (data.owner_reply) {
-            const stepOwner = document.createElement('li');
-            stepOwner.className = 'timeline-item' + (data.status === 'ditolak' ? ' rejected' : '');
-            stepOwner.innerHTML =
-                '<div class="timeline-title">Pemilik Properti memperbarui status ke "' + escapeHtml(data.status_label) + '"</div>' +
-                '<div class="timeline-time">' + escapeHtml(data.owner_replied_at || 'Diperbarui oleh Pemilik') + '</div>';
-            timeline.appendChild(stepOwner);
-        }
-
-        if (data.status === 'selesai') {
-            const stepDone = document.createElement('li');
-            stepDone.className = 'timeline-item done';
-            stepDone.innerHTML =
-                '<div class="timeline-title">Penyewa mengonfirmasi pengaduan telah selesai</div>' +
-                '<div class="timeline-time">' + escapeHtml(data.tenant_confirmed_at || 'Status Selesai') + '</div>';
-            timeline.appendChild(stepDone);
-        }
-
-        // Form Penerusan vs Status Banner
-        const forwardFormSection = document.getElementById('drawerForwardFormSection');
-        const statusBanner = document.getElementById('drawerStatusBanner');
-        const forwardForm = document.getElementById('drawerForwardForm');
-        const noteInput = document.getElementById('drawerAdminNoteInput');
-
-        if (data.can_forward) {
-            forwardFormSection.style.display = 'block';
-            statusBanner.style.display = 'none';
-            forwardForm.action = data.forward_url;
-            noteInput.value = '';
-        } else {
-            forwardFormSection.style.display = 'none';
-            statusBanner.style.display = 'block';
-
-            if (data.status === 'selesai') {
-                statusBanner.className = 'status-info-banner done';
-                statusBanner.textContent = 'Pengaduan telah selesai dan dikonfirmasi oleh Penyewa.';
-            } else if (data.status === 'ditolak') {
-                statusBanner.className = 'status-info-banner rejected';
-                statusBanner.textContent = 'Pengaduan ini berstatus Ditolak.';
-            } else {
-                statusBanner.className = 'status-info-banner';
-                statusBanner.textContent = 'Pengaduan sudah diteruskan kepada Pemilik Properti pada ' + (data.forwarded_at || '-') + ' dan sedang dalam pemantauan.';
-            }
-        }
-
-        document.getElementById('detailDrawerOverlay').classList.add('open');
-        const drawer = document.getElementById('detailDrawer');
-        drawer.classList.add('open');
-        drawer.setAttribute('aria-hidden', 'false');
-
-        if (focusForward && data.can_forward) {
-            setTimeout(() => noteInput?.focus(), 200);
-        }
+    if (data.photo_url) {
+        document.getElementById('drawerPhotoImg').src = data.photo_url;
+        document.getElementById('drawerPhotoLink').href = data.photo_url;
+        photoSec.style.display = 'block';
+    } else {
+        photoSec.style.display = 'none';
     }
+
+    // Riwayat perubahan status
+    const timeline = document.getElementById('drawerTimeline');
+    timeline.innerHTML = '';
+
+    const stepCreated = document.createElement('li');
+    stepCreated.className = 'timeline-item';
+    stepCreated.innerHTML =
+        '<div class="timeline-title">Pengaduan dibuat oleh Penyewa (' + escapeHtml(data.tenant_name || '-') + ')</div>' +
+        '<div class="timeline-time">' + escapeHtml(data.created_at || '-') + '</div>';
+    timeline.appendChild(stepCreated);
+
+    const stepStatus = document.createElement('li');
+    stepStatus.className = data.status === 'selesai' ? 'timeline-item done' : 'timeline-item';
+    stepStatus.innerHTML =
+        '<div class="timeline-title">Status penanganan diperbarui oleh Pemilik Properti menjadi "' + escapeHtml(data.status_label || '-') + '"</div>';
+    timeline.appendChild(stepStatus);
+
+    // Informasi pemantauan Admin
+    const statusBanner = document.getElementById('drawerStatusBanner');
+    statusBanner.style.display = 'block';
+    statusBanner.className = data.status === 'selesai'
+        ? 'status-info-banner done'
+        : 'status-info-banner';
+
+    statusBanner.textContent = 'Status penanganan saat ini: ' + (data.status_label || '-');
+
+    document.getElementById('detailDrawerOverlay').classList.add('open');
+
+    const drawer = document.getElementById('detailDrawer');
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+}
+
+window.openDetailDrawer = openDetailDrawer;
 
     function closeDetailDrawer() {
         document.getElementById('detailDrawerOverlay').classList.remove('open');
         const drawer = document.getElementById('detailDrawer');
         drawer.classList.remove('open');
         drawer.setAttribute('aria-hidden', 'true');
-    }
-
-    // Modal Konfirmasi Penerusan
-    function openForwardConfirmModal() {
-        if (!activeComplaintPayload) return;
-        document.getElementById('confirmComplaintTitle').textContent = activeComplaintPayload.title || '-';
-        document.getElementById('confirmOwnerName').textContent = activeComplaintPayload.owner_name || 'Pemilik Properti';
-        openModal('forwardModal');
-    }
-
-    function submitForwardForm() {
-        const confirmBtn = document.getElementById('confirmForward');
-        const form = document.getElementById('drawerForwardForm');
-        if (!form) return;
-
-        if (confirmBtn) {
-            confirmBtn.disabled = true;
-            confirmBtn.textContent = 'Memproses...';
-        }
-        form.submit();
     }
 
     // Modal Lightbox Foto Bukti
@@ -1882,7 +1622,6 @@
 
     document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') {
-            closeModal('forwardModal');
             closeModal('photoLightboxModal');
             closeDetailDrawer();
         }

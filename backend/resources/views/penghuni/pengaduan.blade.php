@@ -511,41 +511,29 @@
         background: currentColor;
     }
 
-    .status-pill.pending {
-        background: #f1f5f9;
-        color: #475569;
-        border: 1px solid #cbd5e1;
-    }
+   .status-pill.proses {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+}
 
-    .status-pill.forwarded {
-        background: #fffbeb;
-        color: #b45309;
-        border: 1px solid #fde68a;
-    }
+.status-pill.mencari-teknisi {
+    background: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fde68a;
+}
 
-    .status-pill.diproses {
-        background: #eff6ff;
-        color: #1d4ed8;
-        border: 1px solid #bfdbfe;
-    }
+.status-pill.selesai {
+    background: #f0fdf4;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
 
-    .status-pill.menunggu_konfirmasi {
-        background: #fef3c7;
-        color: #92400e;
-        border: 1px solid #fcd34d;
-    }
-
-    .status-pill.selesai {
-        background: #f0fdf4;
-        color: #15803d;
-        border: 1px solid #bbf7d0;
-    }
-
-    .status-pill.ditolak {
-        background: #fef2f2;
-        color: #b91c1c;
-        border: 1px solid #fecaca;
-    }
+.status-pill.pending {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
 
     .complaint-description {
         font-size: 13.5px;
@@ -719,169 +707,6 @@
         line-height: 1.45;
     }
 
-    /* =========================================================
-       6. BALASAN PENGELOLA, CATATAN ADMIN, & KONFIRMASI SELESAI
-       ========================================================= */
-    .detail-callout {
-        margin-top: 14px;
-        padding: 14px 16px;
-        border-radius: 12px;
-        font-size: 13px;
-        line-height: 1.55;
-    }
-
-    .detail-callout-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 6px;
-        flex-wrap: wrap;
-    }
-
-    .detail-callout-title {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        font-size: 13px;
-        font-weight: 700;
-    }
-
-    .detail-callout-title svg {
-        width: 15px;
-        height: 15px;
-        flex-shrink: 0;
-    }
-
-    .detail-callout-time {
-        font-size: 11.5px;
-        opacity: 0.8;
-    }
-
-    .detail-callout-body {
-        margin: 0;
-        white-space: pre-line;
-    }
-
-    /* Card Balasan Pengelola */
-    .callout-owner-reply {
-        background: var(--alivare-blue-soft);
-        border: 1px solid var(--alivare-blue-border);
-        color: #1e3a8a;
-    }
-
-    .callout-owner-reply .detail-callout-title {
-        color: #1d4ed8;
-    }
-
-    /* Card Catatan Admin */
-    .callout-admin-note {
-        background: var(--alivare-success-soft);
-        border: 1px solid var(--alivare-success-border);
-        color: #14532d;
-    }
-
-    .callout-admin-note .detail-callout-title {
-        color: #15803d;
-    }
-
-    /* Card Alasan Penolakan */
-    .callout-rejection {
-        background: var(--alivare-danger-soft);
-        border: 1px solid var(--alivare-danger-border);
-        color: #7f1d1d;
-    }
-
-    .callout-rejection .detail-callout-title {
-        color: #b91c1c;
-    }
-
-    /* Area Konfirmasi Selesai (Khusus status menunggu_konfirmasi) */
-    .confirm-action-box {
-        margin-top: 16px;
-        padding: 16px 18px;
-        border-radius: 12px;
-        background: var(--alivare-warning-soft);
-        border: 1px solid var(--alivare-warning-border);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-    }
-
-    .confirm-action-copy {
-        display: flex;
-        align-items: flex-start;
-        gap: 11px;
-    }
-
-    .confirm-action-icon {
-        width: 34px;
-        height: 34px;
-        border-radius: 10px;
-        background: #fef3c7;
-        border: 1px solid #fcd34d;
-        color: #b45309;
-        display: grid;
-        place-items: center;
-        flex-shrink: 0;
-    }
-
-    .confirm-action-icon svg {
-        width: 17px;
-        height: 17px;
-    }
-
-    .confirm-action-copy strong {
-        display: block;
-        font-size: 13.5px;
-        font-weight: 700;
-        color: #78350f;
-        margin-bottom: 2px;
-    }
-
-    .confirm-action-copy p {
-        margin: 0;
-        font-size: 12.5px;
-        color: #92400e;
-        line-height: 1.45;
-    }
-
-    .btn-open-confirm-modal {
-        height: 40px;
-        padding: 0 16px;
-        border: 0;
-        border-radius: 10px;
-        background: var(--alivare-blue);
-        color: #ffffff;
-        font-size: 13px;
-        font-weight: 600;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        cursor: pointer;
-        white-space: nowrap;
-        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
-        transition: background-color 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
-    }
-
-    .btn-open-confirm-modal:hover {
-        background: var(--alivare-blue-hover);
-        transform: translateY(-1px);
-        box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
-    }
-
-    .btn-open-confirm-modal:active {
-        transform: translateY(0) scale(0.98);
-    }
-
-    .btn-open-confirm-modal svg {
-        width: 15px;
-        height: 15px;
-    }
-
     /* Empty State */
     .empty-complaint-state {
         text-align: center;
@@ -919,276 +744,6 @@
         font-size: 13px;
         color: var(--alivare-slate-500);
         margin: 0;
-    }
-
-    /* =========================================================
-       7. MODAL KONFIRMASI PENGADUAN (TIMING BERTAHAP & SVG CHECK)
-       - Overlay: 0 - 250 ms
-       - Modal: 100 - 450 ms
-       - Lingkaran Ikon: 250 - 550 ms (overshoot)
-       - Garis SVG Check: 450 - 800 ms (stroke-dashoffset)
-       ========================================================= */
-   /* =========================================================
-   7. MODAL KONFIRMASI PENGADUAN
-   ANIMASI SAMA DENGAN POPUP KONFIRMASI ALIVARE
-   ========================================================= */
-
-.alivare-confirm-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    background: rgba(15, 23, 42, 0.55);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
-
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-}
-
-.alivare-confirm-overlay.is-open {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    animation: alivareFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.alivare-confirm-overlay.is-closing {
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.22s ease-in;
-}
-
-.alivare-confirm-dialog {
-    width: 100%;
-    max-width: 420px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 20px;
-    padding: 32px 28px 28px;
-    text-align: center;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
-                0 8px 10px -6px rgba(0, 0, 0, 0.1);
-
-    opacity: 0;
-    transform: scale(0.82) translateY(20px);
-    will-change: transform, opacity;
-}
-
-.alivare-confirm-overlay.is-open .alivare-confirm-dialog {
-    animation: alivareScalePop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-}
-
-.alivare-confirm-overlay.is-closing .alivare-confirm-dialog {
-    opacity: 0;
-    transform: scale(0.94) translateY(12px);
-    transition: all 0.2s ease-in;
-}
-
-/* ANIMASI IKON CENTANG */
-.alivare-confirm-icon-stage {
-    width: 64px;
-    height: 64px;
-    margin: 0 auto 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.alivare-confirm-svg {
-    width: 64px;
-    height: 64px;
-    overflow: visible;
-}
-
-.alivare-confirm-overlay.is-open .alivare-confirm-icon-stage {
-    animation: alivareIconPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.05s both;
-}
-
-/* KEYFRAMES */
-@keyframes alivareFadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-
-@keyframes alivareScalePop {
-    0% {
-        opacity: 0;
-        transform: scale(0.82) translateY(20px);
-    }
-    100% {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-    }
-}
-
-@keyframes alivareIconPop {
-    0% {
-        transform: scale(0.3) rotate(-15deg);
-        opacity: 0;
-    }
-    100% {
-        transform: scale(1) rotate(0deg);
-        opacity: 1;
-    }
-}
-
-    /* Container Ikon SVG Check (250ms - 800ms) */
-    .alivare-confirm-icon-stage {
-        width: 64px;
-        height: 64px;
-        margin: 0 auto 20px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .alivare-confirm-svg {
-        width: 64px;
-        height: 64px;
-        overflow: visible;
-    }
-
-  .alivare-confirm-svg .icon-circle-bg {
-    fill: #2563eb;
-    stroke: #2563eb;
-    stroke-width: 1.5;
-    transform-origin: 32px 32px;
-    opacity: 0;
-    transform: scale(0.5);
-}
-
-.alivare-confirm-svg .icon-check-mark {
-    fill: none;
-    stroke: #ffffff;
-    stroke-width: 4.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    opacity: 0;
-    stroke-dasharray: 40;
-    stroke-dashoffset: 40;
-}
-
-    /* Urutan Animasi Ikon Saat Modal Terbuka */
-    .alivare-confirm-overlay.is-open .alivare-confirm-svg .icon-circle-bg {
-        animation: circleOvershootPop 0.30s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
-    }
-
-    .alivare-confirm-overlay.is-open .alivare-confirm-svg .icon-check-mark {
-        animation:
-            checkFadeAppear 0.08s ease-out 0.45s forwards,
-            checkStrokeDraw 0.35s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards;
-    }
-
-    @keyframes circleOvershootPop {
-        0% {
-            opacity: 0;
-            transform: scale(0.5);
-        }
-        68% {
-            opacity: 1;
-            transform: scale(1.08);
-        }
-        100% {
-            opacity: 1;
-            transform: scale(1);
-        }
-    }
-
-    @keyframes checkFadeAppear {
-        from { opacity: 0; }
-        to { opacity: 1; }
-    }
-
-    @keyframes checkStrokeDraw {
-        0% {
-            stroke-dashoffset: 28;
-        }
-        100% {
-            stroke-dashoffset: 0;
-        }
-    }
-
-    .alivare-confirm-title {
-        font-size: 20px;
-        font-weight: 700;
-        color: #0f172a;
-        letter-spacing: -0.015em;
-        margin: 0 0 8px 0;
-    }
-
-    .alivare-confirm-desc {
-        font-size: 14px;
-        color: #64748b;
-        line-height: 1.6;
-        margin: 0 0 26px 0;
-    }
-
-    .alivare-confirm-actions {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-    }
-
-    .btn-modal-cancel,
-    .btn-modal-confirm {
-        height: 44px;
-        padding: 0 18px;
-        border-radius: 11px;
-        font-size: 13.5px;
-        font-weight: 600;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        cursor: pointer;
-        user-select: none;
-        transition:
-            background-color 0.18s ease,
-            border-color 0.18s ease,
-            color 0.18s ease,
-            transform 0.12s ease,
-            box-shadow 0.18s ease;
-    }
-
-    .btn-modal-cancel {
-        background: #ffffff;
-        color: #475569;
-        border: 1px solid #cbd5e1;
-    }
-
-    .btn-modal-cancel:hover:not(:disabled) {
-        background: #f8fafc;
-        border-color: #94a3b8;
-        color: #0f172a;
-    }
-
-    .btn-modal-confirm {
-        background: #2563eb;
-        color: #ffffff;
-        border: 1px solid #2563eb;
-        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
-    }
-
-    .btn-modal-confirm:hover:not(:disabled) {
-        background: #1d4ed8;
-        border-color: #1d4ed8;
-        box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
-    }
-
-    .btn-modal-cancel:active:not(:disabled),
-    .btn-modal-confirm:active:not(:disabled) {
-        transform: scale(0.97);
-    }
-
-    .btn-modal-cancel:disabled,
-    .btn-modal-confirm:disabled {
-        opacity: 0.72;
-        cursor: not-allowed;
     }
 
     /* Spinner Loading Button */
@@ -1256,44 +811,8 @@
             align-items: flex-start;
         }
 
-        .confirm-action-box {
-            flex-direction: column;
-            align-items: stretch;
-        }
-
-        .btn-open-confirm-modal {
-            width: 100%;
-        }
-
-        .alivare-confirm-dialog {
-            padding: 28px 20px 22px;
-            border-radius: 18px;
-        }
-
-        .alivare-confirm-actions {
-            grid-template-columns: 1fr;
-        }
     }
 
-    /* Reduced Motion Accessibility */
-    @media (prefers-reduced-motion: reduce) {
-        .alivare-confirm-overlay,
-        .alivare-confirm-overlay.is-closing,
-        .alivare-confirm-dialog,
-        .alivare-confirm-overlay.is-closing .alivare-confirm-dialog,
-        .btn-modal-cancel,
-        .btn-modal-confirm {
-            transition: none !important;
-        }
-
-        .alivare-confirm-overlay.is-open .alivare-confirm-svg .icon-circle-bg,
-        .alivare-confirm-overlay.is-open .alivare-confirm-svg .icon-check-mark {
-            animation: none !important;
-            opacity: 1 !important;
-            transform: none !important;
-            stroke-dashoffset: 0 !important;
-        }
-    }
     /* MODAL LIGHTBOX FOTO PENGADUAN */
 .complaint-photo-link {
     cursor: pointer;
@@ -1577,7 +1096,7 @@ ini taro dmn
                         <line x1="12" y1="16" x2="12" y2="12"/>
                         <line x1="12" y1="8" x2="12.01" y2="8"/>
                     </svg>
-                    <span>Pengaduan Anda akan ditinjau Admin terlebih dahulu sebelum diteruskan kepada Pemilik Properti.</span>
+                    <span>Pengaduan Anda akan diterima oleh Pemilik Properti untuk ditindaklanjuti. Anda dapat memantau pembaruan status penanganan melalui halaman ini.</span>
                 </div>
 
                 <div class="field-block">
@@ -1654,28 +1173,20 @@ ini taro dmn
                 @forelse ($complaints as $c)
                     @php
                         // Pemetaan status badge yang konsisten
-                        if ($c->status === 'selesai') {
-                            $statusModifier = 'selesai';
-                            $statusText = 'Selesai';
-                        } elseif ($c->status === 'ditolak') {
-                            $statusModifier = 'ditolak';
-                            $statusText = 'Ditolak';
-                        } elseif ($c->status === 'menunggu_konfirmasi') {
-                            $statusModifier = 'menunggu_konfirmasi';
-                            $statusText = 'Menunggu Konfirmasi';
-                        } elseif ($c->status === 'diproses') {
-                            $statusModifier = 'diproses';
-                            $statusText = 'Diproses';
-                        } elseif ($c->status === 'pending' && $c->forwarded_at) {
-                            $statusModifier = 'forwarded';
-                            $statusText = 'Diteruskan ke Pemilik';
-                        } elseif ($c->status === 'pending') {
-                            $statusModifier = 'pending';
-                            $statusText = 'Pending';
-                        } else {
-                            $statusModifier = 'pending';
-                            $statusText = ucfirst($c->status);
-                        }
+                       // Pemetaan status pengaduan terbaru
+if ($c->status === 'selesai') {
+    $statusModifier = 'selesai';
+    $statusText = 'Selesai';
+} elseif ($c->status === 'mencari teknisi') {
+    $statusModifier = 'mencari-teknisi';
+    $statusText = 'Mencari Teknisi';
+} elseif ($c->status === 'proses') {
+    $statusModifier = 'proses';
+    $statusText = 'Proses';
+} else {
+    $statusModifier = 'pending';
+    $statusText = ucfirst($c->status);
+}
 
                         // Data aktual untuk Timeline 5 tahap
                         $isForwarded = !is_null($c->forwarded_at);
@@ -1739,292 +1250,83 @@ ini taro dmn
 </button>
                         @endif
 
-                        {{-- TIMELINE PROSES PENGADUAN (BERDASARKAN DATA AKTUAL) --}}
-                        <div class="process-timeline-box" aria-label="Alur Proses Pengaduan">
-                            <div class="process-timeline-title">
-                                <span>Alur Penanganan Pengaduan</span>
-                            </div>
-
-                            <div class="timeline-steps">
-                                {{-- Tahap 1: Pengaduan dibuat oleh Penyewa --}}
-                                <div class="timeline-step is-done">
-                                    <div class="timeline-step-node" aria-hidden="true">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                            <polyline points="20 6 9 17 4 12"/>
-                                        </svg>
-                                    </div>
-                                    <div class="timeline-step-body">
-                                        <div class="timeline-step-head">
-                                            <span class="timeline-step-label">1. Pengaduan dibuat oleh Penyewa</span>
-                                            <span class="timeline-step-time">{{ $c->created_at->translatedFormat('d M Y, H:i') }} WIB</span>
-                                        </div>
-                                        <p class="timeline-step-desc">Laporan kendala telah tercatat di sistem ALIVARE.</p>
-                                    </div>
-                                </div>
-
-                                {{-- Tahap 2: Pengaduan diterima dan ditinjau Admin --}}
-                                <div class="timeline-step {{ $isForwarded || $hasOwnerAction ? 'is-done' : 'is-current' }}">
-                                    <div class="timeline-step-node" aria-hidden="true">
-                                        @if ($isForwarded || $hasOwnerAction)
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                                <polyline points="20 6 9 17 4 12"/>
-                                            </svg>
-                                        @else
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <circle cx="12" cy="12" r="9"/>
-                                                <polyline points="12 7 12 12 15 14"/>
-                                            </svg>
-                                        @endif
-                                    </div>
-                                    <div class="timeline-step-body">
-                                        <div class="timeline-step-head">
-                                            <span class="timeline-step-label">2. Pengaduan diterima dan ditinjau Admin</span>
-                                            @if ($isForwarded)
-                                                <span class="timeline-step-time">Selesai ditinjau</span>
-                                            @else
-                                                <span class="timeline-step-time">Dalam tinjauan</span>
-                                            @endif
-                                        </div>
-                                        <p class="timeline-step-desc">
-                                            {{ $isForwarded ? 'Admin telah memverifikasi laporan pengaduan Anda.' : 'Pengaduan Anda sedang ditinjau oleh Admin.' }}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                {{-- Tahap 3: Pengaduan diteruskan kepada Pemilik jika diperlukan --}}
-                                <div class="timeline-step {{ $isForwarded ? 'is-done' : '' }}">
-                                    <div class="timeline-step-node" aria-hidden="true">
-                                        @if ($isForwarded)
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                                <polyline points="20 6 9 17 4 12"/>
-                                            </svg>
-                                        @else
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <line x1="5" y1="12" x2="19" y2="12"/>
-                                                <polyline points="12 5 19 12 12 19"/>
-                                            </svg>
-                                        @endif
-                                    </div>
-                                    <div class="timeline-step-body">
-                                        <div class="timeline-step-head">
-                                            <span class="timeline-step-label">3. Pengaduan diteruskan kepada Pemilik</span>
-                                            @if ($isForwarded)
-                                                <span class="timeline-step-time">{{ $c->forwarded_at->translatedFormat('d M Y, H:i') }} WIB</span>
-                                            @endif
-                                        </div>
-                                        <p class="timeline-step-desc">
-                                            {{ $isForwarded ? 'Telah diteruskan kepada pemilik properti untuk ditindaklanjuti.' : 'Menunggu penerusan dari Admin kepada pemilik properti.' }}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                {{-- Tahap 4: Pemilik memberikan respons dan menangani pengaduan --}}
-                                <div class="timeline-step {{ $isRejected ? 'is-rejected' : ($isCompleted || $c->status === 'menunggu_konfirmasi' ? 'is-done' : ($c->status === 'diproses' ? 'is-current' : '')) }}">
-                                    <div class="timeline-step-node" aria-hidden="true">
-                                        @if ($isRejected)
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                                <line x1="18" y1="6" x2="6" y2="18"/>
-                                                <line x1="6" y1="6" x2="18" y2="18"/>
-                                            </svg>
-                                        @elseif ($isCompleted || $c->status === 'menunggu_konfirmasi')
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                                <polyline points="20 6 9 17 4 12"/>
-                                            </svg>
-                                        @else
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-                                            </svg>
-                                        @endif
-                                    </div>
-                                    <div class="timeline-step-body">
-                                        <div class="timeline-step-head">
-                                            <span class="timeline-step-label">4. Pemilik memberikan respons &amp; menangani pengaduan</span>
-                                            @if ($c->owner_replied_at)
-                                                <span class="timeline-step-time">{{ $c->owner_replied_at->translatedFormat('d M Y, H:i') }} WIB</span>
-                                            @endif
-                                        </div>
-                                        <p class="timeline-step-desc">
-                                            @if ($isRejected)
-                                                Pengaduan ditolak oleh pengelola.
-                                            @elseif ($isCompleted || $c->status === 'menunggu_konfirmasi')
-                                                Penanganan telah dilakukan dan menunggu/selesai dikonfirmasi.
-                                            @elseif ($c->status === 'diproses')
-                                                Pengelola sedang menangani perbaikan pengaduan Anda.
-                                            @else
-                                                Belum ada pembaruan penanganan dari pemilik properti.
-                                            @endif
-                                        </p>
-                                    </div>
-                                </div>
-
-                                {{-- Tahap 5: Penyewa mengonfirmasi penyelesaian --}}
-                                <div class="timeline-step {{ $isCompleted ? 'is-done' : ($c->status === 'menunggu_konfirmasi' ? 'is-current' : '') }}">
-                                    <div class="timeline-step-node" aria-hidden="true">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                            <polyline points="20 6 9 17 4 12"/>
-                                        </svg>
-                                    </div>
-                                    <div class="timeline-step-body">
-                                        <div class="timeline-step-head">
-                                            <span class="timeline-step-label">5. Penyewa mengonfirmasi penyelesaian</span>
-                                            @if ($isCompleted && $c->tenant_confirmed_at)
-                                                <span class="timeline-step-time">{{ $c->tenant_confirmed_at->translatedFormat('d M Y, H:i') }} WIB</span>
-                                            @endif
-                                        </div>
-                                        <p class="timeline-step-desc">
-                                            @if ($isCompleted)
-                                                Pengaduan telah Anda konfirmasi selesai.
-                                            @elseif ($c->status === 'menunggu_konfirmasi')
-                                                Menunggu konfirmasi Anda bahwa perbaikan telah selesai.
-                                            @else
-                                                Konfirmasi tersedia setelah perbaikan dinyatakan selesai oleh pengelola.
-                                            @endif
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        {{-- CARD BALASAN PENGELOLA --}}
-                        @if ($c->owner_reply)
-                            <div class="detail-callout callout-owner-reply">
-                                <div class="detail-callout-header">
-                                    <span class="detail-callout-title">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-                                        </svg>
-                                        <span>Balasan Pengelola</span>
-                                    </span>
-
-                                    @if ($c->owner_replied_at)
-                                        <span class="detail-callout-time">
-                                            {{ $c->owner_replied_at->translatedFormat('d M Y, H:i') }} WIB
-                                        </span>
-                                    @endif
-                                </div>
-                                <p class="detail-callout-body">{{ $c->owner_reply }}</p>
-                            </div>
-                        @endif
-
-{{-- INFORMASI TEKNISI YANG DITUGASKAN --}}
-@if ($c->technicians->isNotEmpty())
-    <div style="margin-top:12px;padding:14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px">
-
-        <strong style="color:#166534">
-            Teknisi yang Ditugaskan
-        </strong>
-
-        <p style="margin:5px 0 12px;color:#64748b;font-size:13px">
-            Berikut teknisi yang dipilih pengelola untuk menangani pengaduan Anda.
-        </p>
-
-        @foreach ($c->technicians as $technician)
-            <div style="padding:10px 0;border-top:1px solid #dcfce7">
-
-                <strong>{{ $technician->name }}</strong>
-
-                <p style="margin-top:4px;font-size:13px">
-                    Spesialisasi: {{ $technician->specialization }}
-                </p>
-
-                <p style="font-size:13px">
-                    Telepon:
-                    <a href="tel:{{ $technician->phone }}">
-                        {{ $technician->phone }}
-                    </a>
-                </p>
-
-                @if ($technician->pivot->assigned_at)
-                    <small style="color:#64748b">
-                        Ditugaskan:
-                        {{ \Carbon\Carbon::parse($technician->pivot->assigned_at)->translatedFormat('d M Y, H:i') }}
-                    </small>
-                @endif
-
-                @if ($technician->pivot->notes)
-                    <p style="margin-top:5px;font-size:13px">
-                        Catatan: {{ $technician->pivot->notes }}
-                    </p>
-                @endif
-
-            </div>
-        @endforeach
+                     {{-- TIMELINE STATUS PENGADUAN --}}
+<div class="process-timeline-box" aria-label="Status Pengaduan">
+    <div class="process-timeline-title">
+        <span>Alur Penanganan Pengaduan</span>
     </div>
-@endif
 
-                        {{-- CARD CATATAN ADMIN (HANYA TAMPIL JIKA ADMIN MEMBERIKAN CATATAN) --}}
-                        @if ($c->admin_note)
-                            <div class="detail-callout callout-admin-note">
-                                <div class="detail-callout-header">
-                                    <span class="detail-callout-title">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                                            <polyline points="14 2 14 8 20 8"/>
-                                            <line x1="16" y1="13" x2="8" y2="13"/>
-                                            <line x1="16" y1="17" x2="8" y2="17"/>
-                                        </svg>
-                                        <span>Catatan Admin</span>
-                                    </span>
+    <div class="timeline-steps">
 
-                                    @if ($c->forwarded_at)
-                                        <span class="detail-callout-time">
-                                            {{ $c->forwarded_at->translatedFormat('d M Y, H:i') }} WIB
-                                        </span>
-                                    @endif
-                                </div>
-                                <p class="detail-callout-body">{{ $c->admin_note }}</p>
-                            </div>
-                        @endif
+        {{-- Tahap 1: Pengaduan dibuat --}}
+        <div class="timeline-step is-done">
+            <div class="timeline-step-node" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2.2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                </svg>
+            </div>
 
-                        {{-- CARD ALASAN PENOLAKAN --}}
-                        @if ($c->rejection_reason)
-                            <div class="detail-callout callout-rejection">
-                                <div class="detail-callout-header">
-                                    <span class="detail-callout-title">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <circle cx="12" cy="12" r="10"/>
-                                            <line x1="15" y1="9" x2="9" y2="15"/>
-                                            <line x1="9" y1="9" x2="15" y2="15"/>
-                                        </svg>
-                                        <span>Alasan Penolakan</span>
-                                    </span>
-                                </div>
-                                <p class="detail-callout-body">{{ $c->rejection_reason }}</p>
-                            </div>
-                        @endif
+            <div class="timeline-step-body">
+                <div class="timeline-step-head">
+                    <span class="timeline-step-label">
+                        1. Pengaduan dibuat oleh Penyewa
+                    </span>
+                    <span class="timeline-step-time">
+                        {{ $c->created_at->translatedFormat('d M Y, H:i') }} WIB
+                    </span>
+                </div>
 
-                        {{-- AREA KONFIRMASI SELESAI (KHUSUS STATUS menunggu_konfirmasi) --}}
-                        @if ($c->status === 'menunggu_konfirmasi')
-                            <div class="confirm-action-box">
-                                <div class="confirm-action-copy">
-                                    <div class="confirm-action-icon" aria-hidden="true">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <circle cx="12" cy="12" r="10"/>
-                                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
-                                            <line x1="12" y1="17" x2="12.01" y2="17"/>
-                                        </svg>
-                                    </div>
-                                    <div>
-                                        <strong>Apakah pengaduan sudah selesai diperbaiki?</strong>
-                                        <p>Silakan konfirmasi jika keluhan pada unit hunian Anda sudah benar-benar selesai.</p>
-                                    </div>
-                                </div>
+                <p class="timeline-step-desc">
+                    Pengaduan Anda telah berhasil dicatat di sistem ALIVARE.
+                </p>
+            </div>
+        </div>
 
-                                <form method="POST"
-                                      action="{{ route('penghuni.pengaduan.confirm', $c->id) }}"
-                                      class="js-confirm-selesai">
-                                    @csrf
-                                    @method('PATCH')
+        {{-- Tahap 2: Pembaruan status oleh Pemilik --}}
+        <div class="timeline-step {{ $c->status === 'selesai' ? 'is-done' : 'is-current' }}">
+            <div class="timeline-step-node" aria-hidden="true">
+                @if ($c->status === 'selesai')
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2.2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                @else
+                    <svg viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"/>
+                        <polyline points="12 7 12 12 15 14"/>
+                    </svg>
+                @endif
+            </div>
 
-                                    <button type="submit" class="btn-open-confirm-modal">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                            <polyline points="20 6 9 17 4 12"/>
-                                        </svg>
-                                        <span>Konfirmasi Selesai</span>
-                                    </button>
-                                </form>
-                            </div>
-                        @endif
+            <div class="timeline-step-body">
+                <div class="timeline-step-head">
+                    <span class="timeline-step-label">
+                        2. Status Penanganan oleh Pemilik
+                    </span>
+                </div>
+
+                <p class="timeline-step-desc">
+                    @if ($c->status === 'proses')
+                        Pengaduan sedang dalam proses penanganan Pemilik.
+                    @elseif ($c->status === 'mencari teknisi')
+                        Pemilik sedang mencari teknisi untuk menangani pengaduan Anda.
+                    @elseif ($c->status === 'selesai')
+                        Pengaduan telah dinyatakan selesai oleh Pemilik.
+                    @else
+                        Pengaduan menunggu pembaruan status dari Pemilik.
+                    @endif
+                </p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
                     </article>
                 @empty
                     <div class="empty-complaint-state">
@@ -2041,48 +1343,6 @@ ini taro dmn
             </div>
         </section>
 
-    </div>
-</div>
-
-{{-- =========================================================
-     MODAL KONFIRMASI PENGADUAN (ANIMASI BERTAHAP + SVG CHECK)
-     ========================================================= --}}
-<div id="confirmSelesaiModal"
-     class="alivare-confirm-overlay"
-     role="dialog"
-     aria-modal="true"
-     aria-labelledby="confirmModalTitle"
-     aria-describedby="confirmModalDescription"
-     aria-hidden="true">
-
-    <div class="alivare-confirm-dialog" onclick="event.stopPropagation()">
-        <div class="alivare-confirm-icon-stage" aria-hidden="true">
-          <svg class="alivare-confirm-svg" viewBox="0 0 64 64">
-    <circle class="icon-circle-bg" cx="32" cy="32" r="28"></circle>
-    <path class="icon-check-mark"
-          d="M19 32.5 L27.5 41 L45 23"
-          fill="none"/>
-</svg>
-        </div>
-
-        <h2 id="confirmModalTitle" class="alivare-confirm-title">
-            Konfirmasi Pengaduan
-        </h2>
-
-        <p id="confirmModalDescription" class="alivare-confirm-desc">
-            Apakah Anda yakin pengaduan ini sudah selesai diperbaiki?
-        </p>
-
-        <div class="alivare-confirm-actions">
-            <button type="button" id="cancelConfirmSelesai" class="btn-modal-cancel">
-                Batal
-            </button>
-
-            <button type="button" id="submitConfirmSelesai" class="btn-modal-confirm">
-                <span class="btn-loading-spinner" aria-hidden="true"></span>
-                <span id="submitConfirmSelesaiText">Ya, Sudah Selesai</span>
-            </button>
-        </div>
     </div>
 </div>
 
@@ -2215,138 +1475,8 @@ document.addEventListener('DOMContentLoaded', function () {
         removePhotoButton.addEventListener('click', clearPhotoPreview);
     }
 
-    // 3. Modal Konfirmasi Pengaduan Selesai dengan Sequenced SVG Check Animation
-    const modalOverlay = document.getElementById('confirmSelesaiModal');
-    const cancelButton = document.getElementById('cancelConfirmSelesai');
-    const confirmButton = document.getElementById('submitConfirmSelesai');
-    const confirmButtonText = document.getElementById('submitConfirmSelesaiText');
-
-    let selectedForm = null;
-    let isConfirmSubmitting = false;
-    let closeTimeout = null;
-    let lastFocusedElement = null;
-
-    function lockPageScroll() {
-        const scrollBarGap = window.innerWidth - document.documentElement.clientWidth;
-        document.body.style.overflow = 'hidden';
-        if (scrollBarGap > 0) {
-            document.body.style.paddingRight = scrollBarGap + 'px';
-        }
     }
 
-    function unlockPageScroll() {
-        document.body.style.overflow = '';
-        document.body.style.paddingRight = '';
-    }
-
-    function resetConfirmButtonState() {
-        isConfirmSubmitting = false;
-        confirmButton.disabled = false;
-        cancelButton.disabled = false;
-        confirmButton.classList.remove('is-loading');
-        confirmButtonText.textContent = 'Ya, Sudah Selesai';
-    }
-
-    function replaySvgCheckAnimation() {
-        const iconStage = modalOverlay.querySelector('.alivare-confirm-icon-stage');
-        if (!iconStage) return;
-        const svgEl = iconStage.querySelector('svg');
-        if (!svgEl) return;
-        const clonedSvg = svgEl.cloneNode(true);
-        iconStage.replaceChild(clonedSvg, svgEl);
-    }
-
-    function openConfirmModal(targetForm) {
-        if (!modalOverlay || !targetForm) return;
-
-        if (closeTimeout) {
-            clearTimeout(closeTimeout);
-            closeTimeout = null;
-        }
-
-        lastFocusedElement = document.activeElement;
-        selectedForm = targetForm;
-        resetConfirmButtonState();
-        replaySvgCheckAnimation();
-
-        modalOverlay.classList.remove('is-closing', 'is-open');
-        modalOverlay.setAttribute('aria-hidden', 'false');
-        lockPageScroll();
-
-        // Force reflow agar transisi CSS & keyframes SVG berjalan dari awal
-        void modalOverlay.offsetWidth;
-
-        requestAnimationFrame(function () {
-            modalOverlay.classList.add('is-open');
-            setTimeout(function () {
-                confirmButton.focus();
-            }, 140);
-        });
-    }
-
-    function closeConfirmModal() {
-        if (!modalOverlay || isConfirmSubmitting || !modalOverlay.classList.contains('is-open')) {
-            return;
-        }
-
-        modalOverlay.classList.add('is-closing');
-        modalOverlay.classList.remove('is-open');
-        modalOverlay.setAttribute('aria-hidden', 'true');
-
-        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const closeDuration = prefersReducedMotion ? 0 : 250;
-
-        closeTimeout = setTimeout(function () {
-            modalOverlay.classList.remove('is-closing');
-            unlockPageScroll();
-            selectedForm = null;
-
-            if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
-                lastFocusedElement.focus();
-            }
-        }, closeDuration);
-    }
-
-    document.querySelectorAll('.js-confirm-selesai').forEach(function (form) {
-        form.addEventListener('submit', function (event) {
-            event.preventDefault();
-            openConfirmModal(form);
-        });
-    });
-
-    if (cancelButton) {
-        cancelButton.addEventListener('click', function () {
-            closeConfirmModal();
-        });
-    }
-
-    if (confirmButton) {
-        confirmButton.addEventListener('click', function () {
-            if (!selectedForm || isConfirmSubmitting) return;
-
-            isConfirmSubmitting = true;
-            confirmButton.disabled = true;
-            cancelButton.disabled = true;
-            confirmButton.classList.add('is-loading');
-            confirmButtonText.textContent = 'Memproses...';
-
-            selectedForm.submit();
-        });
-    }
-
-    if (modalOverlay) {
-        modalOverlay.addEventListener('click', function (event) {
-            if (event.target === modalOverlay) {
-                closeConfirmModal();
-            }
-        });
-    }
-
-    document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && modalOverlay && modalOverlay.classList.contains('is-open')) {
-            closeConfirmModal();
-        }
-    });
 });
 </script>
 <script>

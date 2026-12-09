@@ -160,21 +160,6 @@ Route::middleware(['auth', 'role:pemilik'])->group(function () {
 });
 
 // ========================================
-// MANAJEMEN TEKNISI PEMILIK
-// ========================================
-
-Route::middleware(['auth', 'role:pemilik'])
-    ->prefix('dashboard/pemilik/teknisi')
-    ->name('owner.technicians.')
-    ->controller(TechnicianController::class)
-    ->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::post('/', 'store')->name('store');
-        Route::put('/{technician}', 'update')->name('update');
-        Route::delete('/{technician}', 'destroy')->name('destroy');
-    });
-
-// ========================================
 // DASHBOARD PEMILIK & PENGUMUMAN
 // ========================================
 
@@ -312,8 +297,6 @@ Route::middleware(['auth', 'role:pemilik'])
         Route::patch('/{complaint}', [ComplaintController::class, 'ownerUpdate'])
             ->name('update');
         
-        Route::post('/{complaint}/teknisi', [ComplaintController::class, 'assignTechnicians'])
-    ->name('assign-technicians');
     });
 
 // ===============================
@@ -327,18 +310,4 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/', [ComplaintController::class, 'adminIndex'])
             ->name('index');
 
-        Route::patch('/{complaint}/teruskan', [ComplaintController::class, 'adminForward'])
-            ->name('forward');
-    });
-
-// ===============================
-// KONFIRMASI PENGADUAN - TENANT
-// ===============================
-
-Route::middleware(['auth', 'role:user'])
-    ->prefix('dashboard/penghuni/pengaduan')
-    ->name('penghuni.pengaduan.')
-    ->group(function () {
-        Route::patch('/{complaint}/konfirmasi', [ComplaintController::class, 'tenantConfirm'])
-            ->name('confirm');
     });
