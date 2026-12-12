@@ -6,7 +6,7 @@
         <a href="{{ auth()->user()->role === 'user'
             ? route('penghuni.pengumuman')
             : route('dashboard.pengumuman') }}"
-           class="icon-button"
+           class="icon-button {{ request()->routeIs('penghuni.pengumuman', 'dashboard.pengumuman') ? 'is-active' : '' }}"
            aria-label="Buka Pengumuman"
            title="Pengumuman">
 
@@ -92,23 +92,35 @@
         gap: 16px !important;
     }
 
-   .icon-button {
-    width: 38px;
-    height: 38px;
-    display: grid;
-    place-items: center;
+  .icon-button {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    max-width: 38px !important;
+    max-height: 38px !important;
+    padding: 0 !important;
+    display: grid !important;
+    place-items: center !important;
+    box-sizing: border-box !important;
     border: 0;
     border-radius: 50%;
     background: transparent;
     color: var(--slate-500, #64748b);
     transition: 0.2s;
-    cursor: pointer;
-    position: relative !important;
-    z-index: 9999 !important;
-    pointer-events: auto !important;
 }
 
     .icon-button:hover { background: var(--slate-100, #f1f5f9); color: var(--navy, #0f172a); }
+   .icon-button.is-active {
+    background: var(--slate-100, #f1f5f9);
+    color: var(--primary, #2563eb);
+}
+
+.icon-button.is-active:hover {
+    background: var(--slate-100, #f1f5f9);
+    color: var(--primary, #2563eb);
+}
+
     .icon-button svg { width: 20px; height: 20px; }
 
     .avatar {
