@@ -16,25 +16,32 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::create([
-            'name' => 'Admin Alivar',
-            'email' => 'admin@alivar.com',
-            'role' => 'admin',
-            'password' => Hash::make('password'),
-        ]);
+        // Akun Admin & Pemilik disediakan langsung oleh sistem (tidak melalui registrasi mandiri).
+        User::firstOrCreate(
+            ['email' => 'admin@alivar.com'],
+            [
+                'name' => 'Admin Alivar',
+                'role' => 'admin',
+                'password' => Hash::make('password'),
+            ]
+        );
 
-        User::create([
-            'name' => 'Pemilik Kost',
-            'email' => 'pemilik@alivar.com',
-            'role' => 'pemilik',
-            'password' => Hash::make('password'),
-        ]);
+        User::firstOrCreate(
+            ['email' => 'pemilik@alivar.com'],
+            [
+                'name' => 'Pemilik Kost',
+                'role' => 'pemilik',
+                'password' => Hash::make('password'),
+            ]
+        );
 
-        User::create([
-            'name' => 'Penyewa Kost',
-            'email' => 'penyewa@alivar.com',
-            'role' => 'user',
-            'password' => Hash::make('password'),
-        ]);
+        User::firstOrCreate(
+            ['email' => 'penyewa@alivar.com'],
+            [
+                'name' => 'Penyewa Kost',
+                'role' => 'user',
+                'password' => Hash::make('password'),
+            ]
+        );
     }
 }

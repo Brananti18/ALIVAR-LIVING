@@ -16,10 +16,23 @@ class LoginController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::guard('web')->attempt(
-            $credentials,
-            $request->boolean('remember')
-        )) {
+        $rawEmail = trim((string) $credentials['email']);
+        $normalizedEmail = strtolower($rawEmail);
+        $remember = $request->boolean('remember');
+
+        $authenticated = Auth::guard('web')->attempt([
+            'email' => $normalizedEmail,
+            'password' => $credentials['password'],
+        ], $remember);
+
+        if (! $authenticated && $normalizedEmail !== $rawEmail) {
+            $authenticated = Auth::guard('web')->attempt([
+                'email' => $rawEmail,
+                'password' => $credentials['password'],
+            ], $remember);
+        }
+
+        if (! $authenticated) {
             throw ValidationException::withMessages([
                 'email' => 'Email atau password yang kamu masukkan salah.',
             ]);

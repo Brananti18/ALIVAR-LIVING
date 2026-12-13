@@ -140,8 +140,24 @@
             font-weight: 500;
         }
 
-        .error-message svg {
+        .error-message svg,
+        .success-message svg {
             flex-shrink: 0;
+        }
+
+        .success-message {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0 0 24px;
+            padding: 12px 16px;
+            border: 1px solid #34d399;
+            border-radius: var(--radius-md);
+            background: #ecfdf5;
+            color: #065f46;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.45;
         }
 
         .form-group {
@@ -408,6 +424,16 @@
             <form method="POST" action="{{ route('login.process') }}">
                 @csrf
 
+                @if (session('success'))
+                    <div class="success-message" role="status">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                        <span>{{ session('success') }}</span>
+                    </div>
+                @endif
+
                 @if ($errors->any())
                     <div class="error-message" role="alert">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -487,7 +513,7 @@
             </form>
 
             <div class="register-link">
-                Belum punya akun? <a href="#">Daftar sekarang</a>
+                Belum punya akun penyewa? <a href="{{ route('register') }}">Daftar sekarang</a>
             </div>
 
             <footer class="footer">

@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminBillController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BillController;
 use App\Http\Controllers\IncomeReportController;
 use App\Http\Controllers\ProfileController;
@@ -47,6 +48,14 @@ Route::get('/login', function () {
 Route::post('/login', [LoginController::class, 'login'])
     ->middleware('guest')
     ->name('login.process');
+
+Route::get('/register', [RegisterController::class, 'showRegistrationForm'])
+    ->middleware('guest')
+    ->name('register');
+
+Route::post('/register', [RegisterController::class, 'register'])
+    ->middleware('guest')
+    ->name('register.process');
 
 Route::post('/logout', [LoginController::class, 'logout'])
     ->middleware('auth')
