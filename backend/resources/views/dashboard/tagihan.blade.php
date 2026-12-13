@@ -1253,15 +1253,12 @@
                             <th>Nama Penyewa</th>
                             <th>Nominal</th>
                             <th>Jatuh Tempo</th>
-                            <th>Status</th>
-                            <th>Bukti Transfer</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
                     <tbody id="billRows">
                         @forelse ($bills as $bill)
                             @php
-                                $latestPayment = $bill->payments->first();
                                 $tenantName = $bill->tenant->name ?? null;
                             @endphp
                             <tr class="bill-row"
@@ -1295,32 +1292,6 @@
                                     </span>
                                 </td>
                                 <td>
-                                    <span class="status {{ $bill->status }}">
-                                        @switch($bill->status)
-                                            @case('dibayar') Dibayar @break
-                                            @case('terlambat') Terlambat @break
-                                            @default Belum Dibayar
-                                        @endswitch
-                                    </span>
-                                </td>
-                                <td>
-                                    @if ($latestPayment && $latestPayment->proof_path)
-                                        <button
-                                            type="button"
-                                            class="btn-proof"
-                                            onclick="openBillProof(@js(asset('storage/' . $latestPayment->proof_path)), @js('Bukti Transfer - ' . $bill->title))">
-                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                                <rect x="3" y="3" width="18" height="18" rx="2" />
-                                                <circle cx="8.5" cy="8.5" r="1.5" />
-                                                <path d="m21 15-5-5L5 21" />
-                                            </svg>
-                                            Lihat Bukti
-                                        </button>
-                                    @else
-                                        <span class="no-proof-text">Belum ada</span>
-                                    @endif
-                                </td>
-                                <td>
                                     <div class="actions">
                                         <button type="button" class="btn btn-secondary btn-sm"
                                             onclick="openEditModal({{ json_encode([
@@ -1346,7 +1317,7 @@
                             </tr>
                         @empty
                             <tr id="emptyRow">
-                                <td colspan="7" style="padding:0; border:0;">
+                                <td colspan="5" style="padding:0; border:0;">
                                     <div class="empty-state">
                                         <div class="empty-state-icon" aria-hidden="true">
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
@@ -1358,7 +1329,7 @@
                             </tr>
                         @endforelse
                         <tr id="noResults" style="display:none">
-                            <td colspan="7" style="padding:0; border:0;">
+                            <td colspan="5" style="padding:0; border:0;">
                                 <div class="empty-state">
                                     <div class="empty-state-icon" aria-hidden="true">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
@@ -1444,148 +1415,7 @@
     </div>
 </div>
 
-<!-- MODAL LIHAT BUKTI TRANSFER PENYEWA -->
-<div class="proof-modal" id="billProofModal" aria-hidden="true" onclick="if(event.target === this) closeBillProof()">
-    <div class="proof-modal-card" role="dialog" aria-modal="true" aria-labelledby="billProofTitle">
-        <div class="proof-modal-head">
-            <div class="proof-modal-title-wrap">
-                <span class="proof-modal-badge" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-                </span>
-                <h3 id="billProofTitle">Bukti Transfer</h3>
-            </div>
-            <button type="button" class="proof-modal-close" onclick="closeBillProof()" aria-label="Tutup">&times;</button>
-        </div>
-        <div class="proof-modal-body">
-            <img id="billProofImage" src="" alt="Bukti transfer penyewa">
-        </div>
-        <div class="proof-modal-foot">
-            <button type="button" onclick="closeBillProof()">Tutup</button>
-            <a id="billProofNewTab" href="#" target="_blank" rel="noopener noreferrer">
-                Buka di Tab Baru
-            </a>
-        </div>
-    </div>
-</div>
-
 <script>
-   
-function animateBillProof(show = true) {
-    const modal = document.getElementById('billProofModal');
-    const card = modal?.querySelector('.proof-modal-card');
-
-    if (!modal || !card) return;
-
-    modal.getAnimations().forEach(a => a.cancel());
-    card.getAnimations().forEach(a => a.cancel());
-
-    if (show) {
-        modal.classList.add('open');
-        modal.setAttribute('aria-hidden', 'false');
-
-        modal.animate(
-            [
-                { opacity: 0 },
-                { opacity: 1 }
-            ],
-            {
-                duration: 300,
-                easing: 'ease',
-                fill: 'forwards'
-            }
-        );
-
-        card.animate(
-            [
-                {
-                    opacity: 0,
-                    transform: 'translateY(28px) scale(.93)'
-                },
-                {
-                    opacity: 1,
-                    transform: 'translateY(0) scale(1)'
-                }
-            ],
-            {
-                duration: 400,
-                easing: 'cubic-bezier(.16, 1, .3, 1)',
-                fill: 'forwards'
-            }
-        );
-
-    } else {
-        const overlay = modal.animate(
-            [
-                { opacity: 1 },
-                { opacity: 0 }
-            ],
-            {
-                duration: 250,
-                easing: 'ease',
-                fill: 'forwards'
-            }
-        );
-
-        const popup = card.animate(
-            [
-                {
-                    opacity: 1,
-                    transform: 'translateY(0) scale(1)'
-                },
-                {
-                    opacity: 0,
-                    transform: 'translateY(18px) scale(.95)'
-                }
-            ],
-            {
-                duration: 280,
-                easing: 'ease-in',
-                fill: 'forwards'
-            }
-        );
-
-        Promise.all([overlay.finished, popup.finished])
-            .then(() => {
-                modal.classList.remove('open', 'show');
-                modal.setAttribute('aria-hidden', 'true');
-
-                overlay.cancel();
-                popup.cancel();
-
-                document.body.style.overflow = '';
-
-                const image = document.getElementById('billProofImage');
-                if (image) image.src = '';
-            })
-            .catch(() => {});
-    }
-}
-
-function openBillProof(imageUrl, title) {
-    const modal = document.getElementById('billProofModal');
-    const image = document.getElementById('billProofImage');
-    const heading = document.getElementById('billProofTitle');
-    const newTab = document.getElementById('billProofNewTab');
-
-    if (!modal || !image || !imageUrl) return;
-
-    image.src = imageUrl;
-    heading.textContent = title || 'Bukti Transfer';
-    newTab.href = imageUrl;
-
-    document.body.style.overflow = 'hidden';
-
-    animateBillProof(true);
-}
-
-function closeBillProof() {
-    const modal = document.getElementById('billProofModal');
-
-    if (!modal || !modal.classList.contains('open')) return;
-
-    animateBillProof(false);
-}
-
 
 function animateBillModal(show = true) {
     const modal = document.getElementById('billModal');
@@ -1717,7 +1547,6 @@ document.getElementById('billModal').addEventListener('click', function (event) 
 document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
         closeModal();
-        closeBillProof();
     }
 });
 
